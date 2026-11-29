@@ -59,7 +59,7 @@ export default function BuilderClient() {
   const [viewport, setViewport]         = useState<'desktop' | 'mobile'>('desktop')
   const [draggingType, setDraggingType] = useState<BlockType | null>(null)
   const [pageName, setPageName]             = useState('My Homestay')
-  const [pageHighlights, setPageHighlights] = useState(['Bird Watching', 'Long Stays Welcome'])
+  const [pageHighlights, setPageHighlights] = useState<string[]>([])
   const [pageLanguages, setPageLanguages]   = useState(['Marathi', 'Hindi', 'English'])
   const [pageAddress, setPageAddress]       = useState('Khed, Ratnagiri, Maharashtra')
   const [pageLocation, setPageLocation]     = useState<MapLocation | null>(null)   // the place on the map
