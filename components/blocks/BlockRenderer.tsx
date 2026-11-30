@@ -7,7 +7,7 @@ import BirdingLogBlock from './BirdingLogBlock'
 import RulesBlock from './RulesBlock'
 import HowToReachBlock from './HowToReachBlock'
 import VideoBlock from './VideoBlock'
-import GalleryBlock from './GalleryBlock'
+import GalleryBlock, { type GalleryItem } from './GalleryBlock'
 import MapBlock from './MapBlock'
 import RoomsBlock from './RoomsBlock'
 import FoodBlock from './FoodBlock'
@@ -30,7 +30,10 @@ interface Props {
   isLoggedIn: boolean
   slug: string
   hideHeroCover?: boolean   // the photo gallery opens the page, so the hero shows its text only
+  galleryPhotos?: GalleryItem[]   // the page's main gallery: the food section shows up to three photos ticked for it
 }
+
+const FOOD_PHOTOS = 3
 
 function LayoutRenderer({ block }: { block: HomestayBlock }) {
   const d       = block.content_data as Record<string, unknown>
@@ -127,7 +130,7 @@ function SubTexts({ block }: { block: HomestayBlock }) {
   )
 }
 
-export default function BlockRenderer({ block, homestay, isLoggedIn, slug, hideHeroCover }: Props) {
+export default function BlockRenderer({ block, homestay, isLoggedIn, slug, hideHeroCover, galleryPhotos }: Props) {
   if ((block.content_data as any)?.hidden === true) return null
 
   const bgColor = ((block.content_data as any)?.styles?.['_bg-color'] as string | undefined) || undefined
@@ -205,7 +208,7 @@ export default function BlockRenderer({ block, homestay, isLoggedIn, slug, hideH
       content = <RoomsBlock data={block.content_data as any} />
       break
     case 'food':
-      content = <FoodBlock data={block.content_data as any} />
+      content = <FoodBlock data={block.content_data as any} photos={(galleryPhotos ?? []).filter((p) => p?.url && p.food).slice(0, FOOD_PHOTOS)} />
       break
     case 'map':
       content = <MapBlock data={block.content_data as any} />

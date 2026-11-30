@@ -80,11 +80,12 @@ export function toContentData(block: CanvasBlock): Record<string, unknown> {
       }
       const isValidUrl = (url: string | null) =>
         url !== null && !url.startsWith('blob:') && !url.startsWith('data:') && url.startsWith('http')
-      // Each photo with its shape and, when written in the builder, what it shows
+      // Each photo with its shape and, when set in the builder, what it shows and whether the food section shows it
       const items = meta
         .map(m => {
           const description = txt[`${m.key}-desc`]?.trim()
-          return { url: img[m.key] ?? null, ratio: m.ratio || 'square', ...(description ? { description } : {}) }
+          const food        = txt[`${m.key}-food`] === 'true'
+          return { url: img[m.key] ?? null, ratio: m.ratio || 'square', ...(description ? { description } : {}), ...(food ? { food } : {}) }
         })
         .filter(item => isValidUrl(item.url))
       return { items }

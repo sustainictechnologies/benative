@@ -216,11 +216,12 @@ export default function BuilderClient() {
               if (d.youtube_video_id)  texts['youtube-url'] = d.youtube_video_id
               break
             case 'gallery': {
-              const items = (d.items ?? []) as Array<{ url: string; ratio: string; description?: string }>
+              const items = (d.items ?? []) as Array<{ url: string; ratio: string; description?: string; food?: boolean }>
               const meta  = items.map((item, idx) => {
                 const key = `gallery-${idx}`
                 if (item.url)         images[key] = item.url
                 if (item.description) texts[`${key}-desc`] = item.description
+                if (item.food)        texts[`${key}-food`] = 'true'
                 return { key, ratio: item.ratio ?? 'square' }
               })
               texts['gallery-meta'] = JSON.stringify(meta)

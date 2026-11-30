@@ -6,7 +6,11 @@ import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
 
 type Ratio = 'square' | 'landscape' | 'portrait'
 
-interface GalleryItem { url: string; ratio?: Ratio; description?: string }
+// food: ticked "Show in Food & Dining" in the builder
+export interface GalleryItem { url: string; ratio?: Ratio; description?: string; food?: boolean }
+
+// Sent by another section (the food section's small photos) to open the viewer on a photo; its detail is the photo's url
+export const OPEN_PHOTO_EVENT = 'benative:open-photo'
 
 interface Props {
   data: {
@@ -55,6 +59,19 @@ export default function GalleryBlock({ data, title, place }: Props) {
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [selected, next, prev])
+
+  // A photo opened from another section of the page
+  useEffect(() => {
+    const open = (e: Event) => {
+      const i = photos.findIndex(p => p.url === (e as CustomEvent<string>).detail)
+      if (i < 0 || e.defaultPrevented) return
+      e.preventDefault()   // one viewer only, should two galleries have the photo
+      setSelected(i)
+    }
+    window.addEventListener(OPEN_PHOTO_EVENT, open)
+    return () => window.removeEventListener(OPEN_PHOTO_EVENT, open)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
 
   // Swipe in the photo viewer (phones): left/right for the next/previous photo, down to close.
   // The photo follows the finger; a short swipe springs back.

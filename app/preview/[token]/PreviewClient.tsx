@@ -45,7 +45,7 @@ export default function PreviewClient({ blocksData, pageMeta, launch = null, sig
   })) as HomestayBlock[]
 
   // As on the published page: with a photo gallery, the hero shows its text without its cover photo
-  const hasGallery = blocks.some(b => {
+  const gallery = blocks.find(b => {
     const d = b.content_data as any
     return b.block_type === 'gallery' && d?.hidden !== true &&
       ((d?.items ?? []).some((item: any) => item?.url) || (d?.images ?? []).some(Boolean))
@@ -102,7 +102,8 @@ export default function PreviewClient({ blocksData, pageMeta, launch = null, sig
             homestay={homestay}
             isLoggedIn={!signedOut}
             slug={slug}
-            hideHeroCover={hasGallery}
+            hideHeroCover={!!gallery}
+            galleryPhotos={(gallery?.content_data as any)?.items}
           />
         ))}
       </div>

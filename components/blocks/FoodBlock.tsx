@@ -1,5 +1,7 @@
-import { Fish, Utensils, Sun, Heart, Leaf, Home, Sprout, Coffee, Wheat, Disc2, Salad, Beef, Drumstick, Egg, ChefHat, Flame, Apple, Soup, Pizza, Sandwich, Carrot, Cherry, Cookie } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+'use client'
+
+import { thumbnailImgUrl } from '@/lib/supabase/imageUrl'
+import { OPEN_PHOTO_EVENT, type GalleryItem } from './GalleryBlock'
 
 interface FoodHighlight {
   id:       string
@@ -22,75 +24,88 @@ interface Props {
     items?:         FoodItem[]
     highlights?:    FoodHighlight[]
   }
+  photos?: GalleryItem[]   // the gallery photos ticked "Show in Food & Dining" in the builder
 }
 
-const HIGHLIGHT_ICON_MAP: Record<string, LucideIcon> = {
-  fish: Fish, utensils: Utensils, sun: Sun, heart: Heart, leaf: Leaf, home: Home,
-  sprout: Sprout, coffee: Coffee, wheat: Wheat, disc2: Disc2, salad: Salad,
-  beef: Beef, drumstick: Drumstick, egg: Egg, chefhat: ChefHat, flame: Flame,
-  apple: Apple, soup: Soup, pizza: Pizza, sandwich: Sandwich, carrot: Carrot,
-  cherry: Cherry, cookie: Cookie,
-}
+// Saved labels start with an emoji ("🍴 FOOD & DINING"): only the words are shown.
+// Built at run time: the project's TypeScript target does not allow \p{…} in a regex literal.
+const LEADING_SYMBOLS = new RegExp('^[^\\p{L}\\p{N}]+', 'u')
 
-function HighlightIcon({ value }: { value: string }) {
-  const Icon = HIGHLIGHT_ICON_MAP[value?.toLowerCase()?.trim() ?? '']
-  if (Icon) return <Icon strokeWidth={1.5} className="text-green-600 w-5 h-5 sm:w-8 sm:h-8" />
-  return <span className="text-xl sm:text-3xl leading-none">{value || '🌿'}</span>
-}
+// The dietary details among the saved highlights are shown, in the host's own words. The other highlights
+// are not shown; they stay saved and editable in the builder.
+const DIETARY = /\b(vegetarian|veg|vegan|jain|halal|eggless|satvik|sattvic|(gluten|lactose|dairy|egg|nut|sugar)[ -]?free)\b/i
 
-export default function FoodBlock({ data }: Props) {
-  const items      = data.items      ?? []
-  const highlights = data.highlights ?? []
+export default function FoodBlock({ data, photos = [] }: Props) {
+  const label      = (data.label ?? '').replace(LEADING_SYMBOLS, '').trim() || 'Food & Dining'
+  const paragraphs = (data.description ?? '').split('\n').filter(p => p.trim())
+  const dishes     = (data.items ?? []).filter(item => item.name?.trim())
+  const dietary    = (data.highlights ?? [])
+    .filter(h => DIETARY.test(`${h.label} ${h.sublabel}`))
+    .map(h => [h.label, h.sublabel].map(s => s?.trim()).filter(Boolean).join(' · '))
+
+  const openPhoto = (url: string) =>
+    window.dispatchEvent(new CustomEvent(OPEN_PHOTO_EVENT, { detail: url, cancelable: true }))
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden">
+    <div className={`rounded-2xl border border-stone-200 bg-white p-6 grid grid-cols-1 gap-5 ${
+      photos.length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-8' : ''
+    }`}>
 
-      {/* 2-column body */}
-      <div className="flex flex-col sm:flex-row">
-        {/* Left: header info */}
-        <div className="sm:w-2/5 p-6 space-y-3 border-b sm:border-b-0 sm:border-r border-stone-100">
-          {data.label && (
-            <p className="text-xs font-bold uppercase tracking-widest text-green-700">{data.label}</p>
-          )}
-          {data.title && (
-            <h2 className="text-2xl font-bold text-stone-900 leading-tight">{data.title}</h2>
-          )}
-          {data.description && (
-            <div className="space-y-2">
-              {(data.description ?? '').split('\n').filter(p => p.trim()).map((para, i) => (
-                <p key={i} className="text-sm text-stone-500 leading-relaxed">{para}</p>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Right: dish list */}
-        <div className="sm:w-3/5 p-6">
-          {(data.dishes_label || items.length > 0) && (
-            <h3 className="text-base font-bold text-stone-900 mb-4">
-              {data.dishes_label || 'Popular Dishes'}
-            </h3>
-          )}
-          <div className="grid grid-cols-3 gap-x-3 gap-y-1">
-            {items.map(item => (
-              <div key={item.id} className="flex items-start gap-1.5 py-1">
-                <span className="text-green-600 text-sm leading-snug shrink-0">•</span>
-                <p className="text-sm text-stone-700 leading-snug">{item.name}</p>
-              </div>
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-widest text-green-700">{label}</p>
+        {data.title && (
+          <h2 className="text-2xl font-bold text-stone-900 leading-tight">{data.title}</h2>
+        )}
+        {paragraphs.length > 0 && (
+          <div className="space-y-2 max-w-prose">
+            {paragraphs.map((para, i) => (
+              <p key={i} className="text-sm text-stone-600 leading-relaxed">{para}</p>
             ))}
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Highlights strip */}
-      {highlights.length > 0 && (
-        <div className="border-t border-stone-100 bg-stone-50 grid grid-cols-4 divide-x divide-stone-100">
-          {highlights.map(h => (
-            <div key={h.id} className="flex flex-col items-center gap-0.5 py-3 px-1 sm:py-4 sm:px-2 text-center">
-              <HighlightIcon value={h.icon} />
-              <p className="hidden sm:block text-sm font-bold text-green-700 mt-1">{h.label}</p>
-              <p className="hidden sm:block text-xs text-stone-400">{h.sublabel}</p>
-            </div>
+      {/* Small food photos, each opening the gallery's photo viewer on it. Below the description, or on
+          the right of the card on a computer. */}
+      {photos.length > 0 && (
+        <div className="flex gap-2 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          {photos.map((photo, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => openPhoto(photo.url)}
+              aria-label={photo.description ? `${photo.description}: open in the gallery` : 'Open this food photo in the gallery'}
+              className="w-[88px] sm:w-28 min-w-0 aspect-[4/3] self-start rounded-lg overflow-hidden bg-stone-100 hover:opacity-90 transition-opacity"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={thumbnailImgUrl(photo.url)}
+                onError={e => { if (e.currentTarget.getAttribute('src') !== photo.url) e.currentTarget.src = photo.url }}
+                alt={photo.description ?? ''}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(dishes.length > 0 || dietary.length > 0) && (
+        <div className="space-y-2.5">
+          {dishes.length > 0 && (
+            <>
+              <h3 className="text-sm font-semibold text-stone-900">{data.dishes_label || 'Popular Dishes'}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {dishes.map(dish => (
+                  <li key={dish.id} className="text-[13px] leading-[18px] bg-stone-100 text-stone-700 px-3 py-[5px] rounded-full">
+                    {dish.name}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {dietary.map((text, i) => (
+            <p key={i} className="text-[13px] text-stone-500">{text}</p>
           ))}
         </div>
       )}

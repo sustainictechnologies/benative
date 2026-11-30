@@ -838,6 +838,7 @@ function GalleryPreview({ id }: { id: string }) {
     saveMeta(meta.filter(m => m.key !== key))
     updateImage(id, key, null)
     updateText(id, `${key}-desc`, null)
+    updateText(id, `${key}-food`, null)
   }
 
   const setRatio = (key: string, ratio: GalleryRatio) =>
@@ -934,6 +935,22 @@ function GalleryPreview({ id }: { id: string }) {
                   title={'What the photo shows, e.g. "Sunset from the verandah". Google Images and screen readers use it.'}
                   className="w-full text-[11px] px-2 py-1.5 bg-stone-50 border-t border-stone-100 text-stone-700 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-inset focus:ring-brand-300"
                 />
+              )}
+
+              {/* Ticked photos show small in the food section, and open here */}
+              {!previewMode && (
+                <label
+                  title="A small copy of this photo shows in the Food & Dining section (the first three ticked photos)"
+                  className="flex items-center gap-1.5 px-2 py-1.5 bg-stone-50 border-t border-stone-100 text-[11px] text-stone-600 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={getText(id, `${item.key}-food`, '') === 'true'}
+                    onChange={e => updateText(id, `${item.key}-food`, e.target.checked ? 'true' : null)}
+                    className="accent-brand-700 shrink-0"
+                  />
+                  Show in Food &amp; Dining
+                </label>
               )}
             </div>
           )

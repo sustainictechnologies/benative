@@ -216,6 +216,7 @@ export default async function HomestayPage({ params }: Props) {
             slug={params.slug}
             homestay={meta}
             hideHeroCover={!!gallery}
+            galleryPhotos={(gallery?.content_data as any)?.items}
           />
         ))}
       </div>
