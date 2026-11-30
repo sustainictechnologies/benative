@@ -1,124 +1,136 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-const DATA = {
-  inquiries:   [12, 18, 14, 22, 30, 28, 35, 42, 38, 45, 40, 52],
-  approvals:   [4,   7,  5,  9, 12, 11, 14, 18, 15, 20, 17, 24],
-  reviews:     [2,   4,  3,  6,  8,  7,  9, 12, 10, 14, 12, 16],
+export interface MonthVisits {
+  short: string       // "Nov"
+  label: string       // "November 2026"
+  all: number         // visits to any page
+  homestays: number   // of those, to homestay pages
 }
 
-const MAX = Math.max(...DATA.inquiries)
-
-interface BarProps {
-  value: number
-  max: number
-  color: string
-  delay: number
-  label: string
+interface Props {
+  months: MonthVisits[] | null   // oldest first; null when they could not be read
 }
 
-function Bar({ value, max, color, delay, label }: BarProps) {
-  const pct = (value / max) * 100
-  return (
-    <div className="flex flex-col items-center gap-1.5 flex-1">
-      <span className="text-[10px] font-semibold text-stone-600 opacity-0 group-hover:opacity-100 transition-opacity">
-        {value}
-      </span>
-      <div className="w-full flex flex-col justify-end" style={{ height: 120 }}>
-        <motion.div
-          initial={{ height: 0 }}
-          animate={{ height: `${pct}%` }}
-          transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-          className={`w-full rounded-t-md ${color}`}
-          title={`${label}: ${value}`}
-        />
-      </div>
-    </div>
-  )
+const number = (n: number) => n.toLocaleString('en-IN')
+
+// The top of the scale: a round number a little above the biggest month
+function roundUp(n: number): number {
+  const power = 10 ** Math.floor(Math.log10(Math.max(n, 1)))
+  const step  = [1, 2, 4, 5, 10].find(s => s * power >= n) ?? 10
+  return Math.max(step * power, 4)
 }
 
-export default function AnalyticsChart() {
+export default function AnalyticsChart({ months }: Props) {
+  const [asTable, setAsTable] = useState(false)
+
+  const data = months ?? []
+  const top  = roundUp(Math.max(0, ...data.map(m => m.all)))
+  const height = (value: number) => `${(value / top) * 100}%`
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.35 }}
-      className="bg-white rounded-2xl border border-stone-100 shadow-[0_2px_12px_rgba(0,0,0,0.05)] p-6"
+      className="h-full bg-white rounded-2xl border border-stone-100 shadow-[0_2px_12px_rgba(0,0,0,0.05)] p-6"
     >
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-6">
         <div>
-          <h3 className="text-sm font-bold text-stone-900">Platform Activity</h3>
-          <p className="text-xs text-stone-400 mt-0.5">Inquiries, approvals & reviews — 2025</p>
+          <h3 className="text-sm font-bold text-stone-900">Visits per month</h3>
+          <p className="text-xs text-stone-400 mt-0.5">Without robots. Your own team&apos;s visits are included.</p>
         </div>
-        <div className="flex items-center gap-4 text-xs font-medium">
-          <span className="flex items-center gap-1.5 text-stone-500">
-            <span className="w-2.5 h-2.5 rounded-sm bg-brand-500 inline-block" /> Inquiries
-          </span>
-          <span className="flex items-center gap-1.5 text-stone-500">
-            <span className="w-2.5 h-2.5 rounded-sm bg-brand-200 inline-block" /> Approvals
-          </span>
-          <span className="flex items-center gap-1.5 text-stone-500">
-            <span className="w-2.5 h-2.5 rounded-sm bg-amber-300 inline-block" /> Reviews
-          </span>
-        </div>
+        {data.length > 0 && (
+          <div className="flex items-center gap-4 text-xs font-medium text-stone-500">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-brand-600 inline-block" /> All pages
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" /> Homestay pages
+            </span>
+            <button
+              type="button"
+              onClick={() => setAsTable(v => !v)}
+              className="font-semibold text-brand-600 hover:text-brand-800 transition-colors"
+            >
+              {asTable ? 'Show chart' : 'Show table'}
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Chart */}
-      <div className="flex items-end gap-1.5 group">
-        {MONTHS.map((month, i) => (
-          <div key={month} className="flex-1 flex flex-col gap-0.5 group">
-            {/* Stacked bars per month */}
-            <div className="flex items-end gap-0.5 flex-1" style={{ height: 120 }}>
-              <div className="flex flex-col justify-end flex-1" style={{ height: 120 }}>
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: `${(DATA.inquiries[i] / MAX) * 100}%` }}
-                  transition={{ duration: 0.6, delay: i * 0.04, ease: 'easeOut' }}
-                  className="w-full rounded-t-md bg-brand-500 opacity-85 hover:opacity-100 transition-opacity cursor-default"
-                  title={`Inquiries: ${DATA.inquiries[i]}`}
-                />
+      {data.length === 0 ? (
+        <p className="text-sm text-stone-400 text-center py-16">
+          {months === null ? 'The visits could not be read.' : 'No visits recorded yet.'}
+        </p>
+      ) : asTable ? (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-stone-400 border-b border-stone-100">
+              <th scope="col" className="py-2 font-semibold">Month</th>
+              <th scope="col" className="py-2 font-semibold text-right">All pages</th>
+              <th scope="col" className="py-2 font-semibold text-right">Homestay pages</th>
+            </tr>
+          </thead>
+          <tbody className="tabular-nums">
+            {data.map(m => (
+              <tr key={m.label} className="border-b border-stone-50 text-stone-700">
+                <th scope="row" className="py-2 font-medium text-left">{m.label}</th>
+                <td className="py-2 text-right">{number(m.all)}</td>
+                <td className="py-2 text-right">{number(m.homestays)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="flex gap-2">
+          {/* Scale */}
+          <div className="relative h-40 w-10 shrink-0 text-[10px] text-stone-400 tabular-nums">
+            {[top, top / 2, 0].map(tick => (
+              <span key={tick} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: height(tick) }}>
+                {number(tick)}
+              </span>
+            ))}
+          </div>
+
+          <div className="relative flex-1 min-w-0">
+            {[top, top / 2, 0].map(tick => (
+              <div key={tick} aria-hidden className="absolute inset-x-0 h-40 pointer-events-none">
+                <div className="absolute inset-x-0 border-t border-stone-100" style={{ bottom: height(tick) }} />
               </div>
-              <div className="flex flex-col justify-end flex-1" style={{ height: 120 }}>
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: `${(DATA.approvals[i] / MAX) * 100}%` }}
-                  transition={{ duration: 0.6, delay: i * 0.04 + 0.08, ease: 'easeOut' }}
-                  className="w-full rounded-t-md bg-brand-200 hover:bg-brand-300 transition-colors cursor-default"
-                  title={`Approvals: ${DATA.approvals[i]}`}
-                />
-              </div>
-              <div className="flex flex-col justify-end flex-1" style={{ height: 120 }}>
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: `${(DATA.reviews[i] / MAX) * 100}%` }}
-                  transition={{ duration: 0.6, delay: i * 0.04 + 0.16, ease: 'easeOut' }}
-                  className="w-full rounded-t-md bg-amber-300 hover:bg-amber-400 transition-colors cursor-default"
-                  title={`Reviews: ${DATA.reviews[i]}`}
-                />
-              </div>
+            ))}
+            <div className="relative flex">
+              {data.map((m, i) => (
+                <div
+                  key={m.label}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={`${m.label}: ${number(m.all)} visits, ${number(m.homestays)} to homestay pages`}
+                  className="group relative flex-1 min-w-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                >
+                  <div className="h-40 flex items-end justify-center gap-0.5 rounded-md group-hover:bg-stone-50/80 transition-colors">
+                    <div className="w-1/3 max-w-[24px] bg-brand-600 rounded-t" style={{ height: height(m.all) }} />
+                    <div className="w-1/3 max-w-[24px] bg-amber-500 rounded-t" style={{ height: height(m.homestays) }} />
+                  </div>
+                  <p className="text-[10px] text-stone-500 text-center mt-2 font-medium">{m.short}</p>
+
+                  {/* Shown on hover and on keyboard focus; the outer months' boxes open inwards */}
+                  <div className={`hidden group-hover:block group-focus-visible:block absolute z-10 bottom-full mb-1 w-max max-w-[220px] bg-stone-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg pointer-events-none ${
+                    i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+                  }`}>
+                    <p className="font-semibold">{m.label}{i === data.length - 1 ? ' so far' : ''}</p>
+                    <p className="text-stone-300">All pages: <span className="text-white font-semibold">{number(m.all)}</span></p>
+                    <p className="text-stone-300">Homestay pages: <span className="text-white font-semibold">{number(m.homestays)}</span></p>
+                  </div>
+                </div>
+              ))}
             </div>
-            <p className="text-[9px] text-stone-400 text-center mt-1 font-medium">{month}</p>
           </div>
-        ))}
-      </div>
-
-      {/* Summary row */}
-      <div className="mt-6 pt-5 border-t border-stone-100 grid grid-cols-3 gap-4">
-        {[
-          { label: 'Total Inquiries', value: DATA.inquiries.reduce((a, b) => a + b, 0), color: 'text-brand-600' },
-          { label: 'Approved Hosts',  value: DATA.approvals.reduce((a, b) => a + b, 0), color: 'text-brand-500' },
-          { label: 'Reviews Posted',  value: DATA.reviews.reduce((a, b) => a + b, 0),   color: 'text-amber-500' },
-        ].map(({ label, value, color }) => (
-          <div key={label} className="text-center">
-            <p className={`text-lg font-bold ${color}`}>{value}</p>
-            <p className="text-xs text-stone-400 mt-0.5">{label}</p>
-          </div>
-        ))}
-      </div>
+        </div>
+      )}
     </motion.div>
   )
 }

@@ -1,88 +1,84 @@
 'use client'
 
+import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { CheckCircle2, XCircle, Eye, MapPin } from 'lucide-react'
 
-const PENDING = [
-  { id: 1, name: 'Sahyadri Forest Retreat',  host: 'Ramesh Patil',     location: 'Kolhapur, MH',     type: 'Forest Stay',   submitted: '2 days ago' },
-  { id: 2, name: 'Thar Desert Camp',          host: 'Sunita Mehta',     location: 'Jaisalmer, RJ',    type: 'Desert Camp',   submitted: '3 days ago' },
-  { id: 3, name: 'Himalayan Birder Nest',     host: 'Tenzin Norbu',     location: 'Spiti, HP',        type: 'Mountain Stay', submitted: '4 days ago' },
-  { id: 4, name: 'Backwater Farmhouse',       host: 'Meena Devi',       location: 'Alleppey, KL',     type: 'Farm Stay',     submitted: '5 days ago' },
-  { id: 5, name: 'Araku Valley Tribal Home',  host: 'Venkata Rao',      location: 'Araku, AP',        type: 'Tribal Culture', submitted: '1 week ago' },
-]
+const KINDS = {
+  application:    { label: 'Host application',     cls: 'bg-amber-50 text-amber-800' },
+  recommendation: { label: 'Recommendation',       cls: 'bg-indigo-50 text-indigo-700' },
+  launch:         { label: 'Waiting for the host', cls: 'bg-brand-50 text-brand-700' },
+  expired:        { label: 'Launch link expired',  cls: 'bg-red-50 text-red-700' },
+  draft:          { label: 'Not published',        cls: 'bg-stone-100 text-stone-600' },
+}
 
-export default function PendingTable() {
+export interface AttentionItem {
+  id: string
+  kind: keyof typeof KINDS
+  title: string
+  detail: string
+  when: string
+  href?: string
+  phone?: string | null   // an applicant's, so the admin can call or write back
+  email?: string | null
+}
+
+interface Props {
+  items: AttentionItem[]
+  incomplete?: boolean   // some of it could not be read
+}
+
+export default function PendingTable({ items, incomplete = false }: Props) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.38 }}
-      className="bg-white rounded-2xl border border-stone-100 shadow-[0_2px_12px_rgba(0,0,0,0.05)] p-6"
+      className="h-full bg-white rounded-2xl border border-stone-100 shadow-[0_2px_12px_rgba(0,0,0,0.05)] p-6"
     >
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between gap-3 mb-5">
         <div>
-          <h3 className="text-sm font-bold text-stone-900">Pending Approvals</h3>
-          <p className="text-xs text-stone-400 mt-0.5">{PENDING.length} applications awaiting review</p>
+          <h3 className="text-sm font-bold text-stone-900">Needs attention</h3>
+          <p className="text-xs text-stone-400 mt-0.5">Applications, recommendations, launches and unpublished changes</p>
         </div>
-        <span className="text-xs font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">
-          {PENDING.length} pending
-        </span>
+        {items.length > 0 && (
+          <span className="shrink-0 text-xs font-semibold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-full">
+            {items.length} open
+          </span>
+        )}
       </div>
 
-      <div className="overflow-x-auto -mx-1">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="border-b border-stone-100">
-              {['Homestay', 'Host', 'Location', 'Type', 'Submitted', 'Actions'].map((h) => (
-                <th key={h} className="text-left py-2 px-2 font-semibold text-stone-400 uppercase tracking-wide text-[10px]">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PENDING.map(({ id, name, host, location, type, submitted }, i) => (
-              <motion.tr
-                key={id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.42 + i * 0.06 }}
-                className="border-b border-stone-50 hover:bg-stone-50 transition-colors group"
-              >
-                <td className="py-3 px-2">
-                  <p className="font-semibold text-stone-800">{name}</p>
-                </td>
-                <td className="py-3 px-2 text-stone-500">{host}</td>
-                <td className="py-3 px-2">
-                  <span className="flex items-center gap-1 text-stone-500">
-                    <MapPin size={10} className="text-brand-400 shrink-0" />
-                    {location}
-                  </span>
-                </td>
-                <td className="py-3 px-2">
-                  <span className="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full font-medium text-[10px]">
-                    {type}
-                  </span>
-                </td>
-                <td className="py-3 px-2 text-stone-400">{submitted}</td>
-                <td className="py-3 px-2">
-                  <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                    <button className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 transition-colors" title="View">
-                      <Eye size={13} />
-                    </button>
-                    <button className="p-1.5 rounded-lg hover:bg-emerald-50 text-emerald-600 transition-colors" title="Approve">
-                      <CheckCircle2 size={13} />
-                    </button>
-                    <button className="p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition-colors" title="Reject">
-                      <XCircle size={13} />
-                    </button>
-                  </div>
-                </td>
-              </motion.tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-stone-400 text-center py-10">
+          {incomplete ? 'The list could not be read.' : 'Nothing is waiting.'}
+        </p>
+      ) : (
+        // One row each: what it is, then who and the details, then when. Stacked on a phone.
+        <ul className="divide-y divide-stone-100 text-xs">
+          {items.map(({ id, kind, title, detail, when, href, phone, email }) => (
+            <li key={id} className="py-3 grid gap-x-4 gap-y-1.5 md:grid-cols-[8.5rem_minmax(0,1fr)_auto]">
+              <div>
+                <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded-full font-medium text-[10px] ${KINDS[kind].cls}`}>
+                  {KINDS[kind].label}
+                </span>
+              </div>
+              <div className="min-w-0 space-y-0.5 text-stone-500">
+                <p className="text-sm font-semibold text-stone-800">{title}</p>
+                {detail && <p>{detail}</p>}
+                {(phone || email) && (
+                  <p className="flex flex-wrap gap-x-3 gap-y-0.5">
+                    {phone && <a href={`tel:${phone}`} className="text-brand-700 hover:underline whitespace-nowrap">{phone}</a>}
+                    {email && <a href={`mailto:${email}`} className="text-brand-700 hover:underline break-all">{email}</a>}
+                  </p>
+                )}
+              </div>
+              <div className="flex items-baseline gap-3 md:flex-col md:items-end md:gap-1 text-stone-500">
+                <span className="whitespace-nowrap">{when}</span>
+                {href && <Link href={href} className="font-semibold text-brand-600 hover:text-brand-800 transition-colors">Open</Link>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </motion.div>
   )
 }
