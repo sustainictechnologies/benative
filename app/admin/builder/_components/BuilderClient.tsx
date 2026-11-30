@@ -33,6 +33,7 @@ import SeoPanel from './SeoPanel'
 import { analyzeSeo, builderAutoSeo } from './seoChecks'
 import { type HomestaySeo, EMPTY_SEO, hasSeo } from '@/lib/homestaySeo'
 import { toSlug } from '@/lib/homestaySlug'
+import { newHomestayBlocks, NEW_HOMESTAY_NAME, NEW_HOMESTAY_ADDRESS } from '@/lib/homestayTemplate'
 
 /* ─── Helpers ────────────────────────────────────────────── */
 function makeId() {
@@ -53,15 +54,20 @@ const INITIAL_BLOCKS: CanvasBlock[] = [
 
 /* ─── Main Component ─────────────────────────────────────── */
 export default function BuilderClient() {
-  const [blocks, setBlocks]             = useState<CanvasBlock[]>(INITIAL_BLOCKS)
-  const [selectedId, setSelectedId]     = useState<string | null>('init-hero')
+  const searchParams  = useSearchParams()
+  const router        = useRouter()
+  const editSlug      = searchParams.get('slug')
+  const isNew         = !editSlug && searchParams.get('new') === '1'   // Add Homestay: the dummy homestay to fill in
+
+  const [blocks, setBlocks]             = useState<CanvasBlock[]>(() => isNew ? newHomestayBlocks() : INITIAL_BLOCKS)
+  const [selectedId, setSelectedId]     = useState<string | null>(isNew ? null : 'init-hero')
   const [previewMode, setPreviewMode]   = useState(false)
   const [viewport, setViewport]         = useState<'desktop' | 'mobile'>('desktop')
   const [draggingType, setDraggingType] = useState<BlockType | null>(null)
-  const [pageName, setPageName]             = useState('My Homestay')
+  const [pageName, setPageName]             = useState(isNew ? NEW_HOMESTAY_NAME : 'My Homestay')
   const [pageHighlights, setPageHighlights] = useState<string[]>([])
-  const [pageLanguages, setPageLanguages]   = useState(['Marathi', 'Hindi', 'English'])
-  const [pageAddress, setPageAddress]       = useState('Khed, Ratnagiri, Maharashtra')
+  const [pageLanguages, setPageLanguages]   = useState<string[]>(isNew ? [] : ['Marathi', 'Hindi', 'English'])
+  const [pageAddress, setPageAddress]       = useState(isNew ? NEW_HOMESTAY_ADDRESS : 'Khed, Ratnagiri, Maharashtra')
   const [pageLocation, setPageLocation]     = useState<MapLocation | null>(null)   // the place on the map
   const [showLocation, setShowLocation]     = useState(false)
   const [savedAt, setSavedAt]               = useState<Date | null>(null)
@@ -74,9 +80,6 @@ export default function BuilderClient() {
   const [seo, setSeo]                           = useState<HomestaySeo>(EMPTY_SEO)   // the SEO panel's title, description and keyword
   const [showSeo, setShowSeo]                   = useState(false)
 
-  const searchParams  = useSearchParams()
-  const router        = useRouter()
-  const editSlug      = searchParams.get('slug')
   const loadedRef     = useRef(false)
   const liveTitleRef  = useRef<string | null>(null)   // name of the live homestay open here; null for a draft or new page
   const keptNameRef   = useRef<string | null>(null)   // a changed name already confirmed as "keep on this homestay"
@@ -86,7 +89,7 @@ export default function BuilderClient() {
   /* ── Undo history ────────────────────────────────────────── */
   const historyRef      = useRef<CanvasBlock[][]>([])
   const snapshotTimer   = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lastSnapshotRef = useRef<CanvasBlock[]>(INITIAL_BLOCKS)
+  const lastSnapshotRef = useRef<CanvasBlock[]>(blocks)
   const skipSnapshotRef = useRef(false)
 
   /* ── Load existing homestay when slug is in URL ─────────── */
@@ -321,7 +324,7 @@ export default function BuilderClient() {
 
   /* ── Migrate localStorage draft for new homestays (no slug) ── */
   useEffect(() => {
-    if (editSlug) return
+    if (editSlug || isNew) return
     try {
       const raw = localStorage.getItem('benative-builder-draft')
       if (!raw) return
@@ -400,6 +403,8 @@ export default function BuilderClient() {
   }, [pageName, pageHighlights, pageLanguages, pageAddress, pageLocation, blocks, seo, router])
 
   const handleSave = useCallback(() => {
+    // The dummy homestay needs its own name first, so Drafts does not fill up with nameless ones
+    if (pageName.includes(NEW_HOMESTAY_NAME)) { setSaveError('Write the homestay name first'); return }
     const name = pageName.trim().toLowerCase()
     const live = liveTitleRef.current
     if (live !== null && name !== live.trim().toLowerCase() && name !== keptNameRef.current) {

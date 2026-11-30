@@ -5,6 +5,7 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { CanvasBlock } from '@/app/admin/builder/_components/BuilderTypes'
 import { serializeBlock } from '@/lib/blockSerializer'
+import { placeholdersLeft, listPlaceholders } from '@/lib/homestayTemplate'
 import type { HomestaySeo } from '@/lib/homestaySeo'
 
 export interface PublishPayload {
@@ -42,10 +43,14 @@ export async function publishToSite(payload: PublishPayload) {
   // Saved on the server with the private key: the homestay's private fields are admin-only
   const supabase = createAdminClient()
 
+  // A page started from the dummy homestay goes live only once every placeholder has been replaced
+  const left = placeholdersLeft(payload)
+  if (left.length > 0) return { success: false as const, error: `Replace the placeholders first: ${listPlaceholders(left)}.` }
+
   const takenErr = await nameTakenError(payload)
   if (takenErr) return { success: false as const, error: takenErr }
 
-  const parts    = payload.address.split(',').map(s => s.trim())
+  const parts   = payload.address.split(',').map(s => s.trim())
   const village  = parts[0] ?? payload.address
   const district = parts[1] ?? village
 

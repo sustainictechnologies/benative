@@ -6,6 +6,7 @@ import { X, MapPin, Navigation, Check, Loader2, User, Phone, Mail, Home, Globe, 
 import { publishHomestay, type PublishPayload } from '@/lib/actions/publishLocation'
 import { createClient } from '@/lib/supabase/client'
 import { toSlug } from '@/lib/homestaySlug'
+import { placeholdersLeft } from '@/lib/homestayTemplate'
 import type { HomestaySeo } from '@/lib/homestaySeo'
 import type { CanvasBlock } from './BuilderTypes'
 
@@ -62,6 +63,12 @@ export default function PublishModal({ open, onClose, onPublished, builderData }
   const [coordErr, setCoordErr] = useState('')
 
   const slug = useMemo(() => toSlug(builderData.title), [builderData.title])
+
+  // The dummy homestay's placeholders still to be replaced: until then the page cannot be published
+  const placeholders = useMemo(
+    () => open ? placeholdersLeft({ title: builderData.title, address: builderData.address, blocks: builderData.blocks }) : [],
+    [open, builderData.title, builderData.address, builderData.blocks],
+  )
 
   // Start from the location set while building, or else the one already saved for this address
   useEffect(() => {
@@ -176,6 +183,15 @@ export default function PublishModal({ open, onClose, onPublished, builderData }
           </div>
         ) : (
           <div className="overflow-y-auto flex-1 flex flex-col">
+
+            {placeholders.length > 0 && (
+              <div role="alert" className="mx-5 mt-4 shrink-0 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900">
+                <p className="font-semibold">
+                  Replace {placeholders.length === 1 ? 'this placeholder' : `these ${placeholders.length} placeholders`} first, or remove the sections that do not apply:
+                </p>
+                <p className="mt-1 leading-relaxed">{placeholders.join(' ')}</p>
+              </div>
+            )}
 
             {/* Data preview */}
             <div className="px-5 pt-4 pb-3 shrink-0">
@@ -356,7 +372,7 @@ export default function PublishModal({ open, onClose, onPublished, builderData }
               </button>
               <button
                 onClick={publish}
-                disabled={lat === null || lng === null || status === 'saving'}
+                disabled={lat === null || lng === null || status === 'saving' || placeholders.length > 0}
                 className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-stone-200 disabled:text-stone-400 text-white font-semibold rounded-xl transition-colors text-sm shadow-sm"
               >
                 {status === 'saving'
