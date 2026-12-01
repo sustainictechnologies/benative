@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { assertAdmin } from '@/lib/adminAuth'
 import type { CanvasBlock } from '@/app/admin/builder/_components/BuilderTypes'
 import type { HomestaySeo } from '@/lib/homestaySeo'
+import type { HostAnswers } from '@/lib/hostForm'
 
 export interface DraftPayload {
   slug?:          string
@@ -14,6 +15,7 @@ export interface DraftPayload {
   pageLocation?:  { lat: number; lng: number } | null   // the map location, set while building
   blocks:         CanvasBlock[]
   seo?:           HomestaySeo                            // the SEO panel's settings
+  hostAnswers?:   HostAnswers | null                     // what the host wrote in the Google Form, if it came from there
 }
 
 function toDraftSlug(name: string): string {
@@ -42,6 +44,7 @@ export async function saveDraft(
     pageAddress:    payload.pageAddress,
     pageLocation:   payload.pageLocation ?? null,
     seo:            payload.seo ?? null,
+    ...(payload.hostAnswers ? { hostAnswers: payload.hostAnswers } : {}),
   }
 
   if (payload.slug) {

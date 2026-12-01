@@ -30,6 +30,8 @@ import PreviewShareModal from './PreviewShareModal'
 import SaveAsNewModal from './SaveAsNewModal'
 import MapLocationModal, { type MapLocation } from './MapLocationModal'
 import SeoPanel from './SeoPanel'
+import HostAnswersPanel from './HostAnswersPanel'
+import type { HostAnswers } from '@/lib/hostForm'
 import { analyzeSeo, builderAutoSeo } from './seoChecks'
 import { type HomestaySeo, EMPTY_SEO, hasSeo } from '@/lib/homestaySeo'
 import { toSlug } from '@/lib/homestaySlug'
@@ -79,6 +81,8 @@ export default function BuilderClient() {
   const [selectedElement, setSelectedElement]   = useState<SelectedElement | null>(null)
   const [seo, setSeo]                           = useState<HomestaySeo>(EMPTY_SEO)   // the SEO panel's title, description and keyword
   const [showSeo, setShowSeo]                   = useState(false)
+  const [hostAnswers, setHostAnswers]           = useState<HostAnswers | null>(null)   // from the Google Form, for drafts that came from it
+  const [showAnswers, setShowAnswers]           = useState(false)
 
   const loadedRef     = useRef(false)
   const liveTitleRef  = useRef<string | null>(null)   // name of the live homestay open here; null for a draft or new page
@@ -114,6 +118,8 @@ export default function BuilderClient() {
         // Prefer draft state over published blocks when a draft exists
         const dd = h.draft_data as any
         setSeo(dd?.seo ?? savedSeo)
+        setHostAnswers(dd?.hostAnswers ?? null)
+        setShowAnswers(!!dd?.hostAnswers)
         if (dd?.blocks?.length > 0) {
           const draftBlocks = dd.blocks as CanvasBlock[]
           setBlocks(draftBlocks)
@@ -385,6 +391,7 @@ export default function BuilderClient() {
         pageLocation,
         blocks,
         seo,
+        hostAnswers,
       })
       if (result.success) {
         setSavedAt(new Date())
@@ -400,7 +407,7 @@ export default function BuilderClient() {
     } finally {
       setSaving(false)
     }
-  }, [pageName, pageHighlights, pageLanguages, pageAddress, pageLocation, blocks, seo, router])
+  }, [pageName, pageHighlights, pageLanguages, pageAddress, pageLocation, blocks, seo, hostAnswers, router])
 
   const handleSave = useCallback(() => {
     // The dummy homestay needs its own name first, so Drafts does not fill up with nameless ones
@@ -701,6 +708,8 @@ export default function BuilderClient() {
             onPublish={() => setShowPublish(true)}
             seoScore={seoAnalysis.score}
             onSeo={() => setShowSeo(true)}
+            answersOpen={showAnswers}
+            onAnswers={hostAnswers ? () => setShowAnswers(v => !v) : undefined}
           />
 
           <div className="flex flex-1 overflow-hidden">
@@ -730,7 +739,9 @@ export default function BuilderClient() {
               onEditLocation={() => setShowLocation(true)}
             />
 
-            {!previewMode && <RightPanel />}
+            {hostAnswers && showAnswers
+              ? <HostAnswersPanel answers={hostAnswers} onClose={() => setShowAnswers(false)} />
+              : !previewMode && <RightPanel />}
           </div>
         </div>
 

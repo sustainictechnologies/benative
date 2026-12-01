@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Eye, EyeOff, Undo2, Redo2, Smartphone, Monitor, Save, Leaf, Check, Share2, Loader2, AlertCircle, Search } from 'lucide-react'
+import { Eye, EyeOff, Undo2, Redo2, Smartphone, Monitor, Save, Leaf, Check, Share2, Loader2, AlertCircle, Search, ClipboardList } from 'lucide-react'
 import Link from 'next/link'
 import { scoreStatus } from './seoChecks'
 
@@ -21,12 +21,14 @@ interface Props {
   onSharePreview?: () => void
   seoScore?: number
   onSeo?: () => void
+  answersOpen?: boolean
+  onAnswers?: () => void   // only for a homestay that came from the Google Form
 }
 
 export default function BuilderTopbar({
   previewMode, viewport, blockCount,
   onTogglePreview, onViewportChange, onSave, saving, saveError, savedAt, onPublish, onSharePreview,
-  seoScore, onSeo,
+  seoScore, onSeo, answersOpen, onAnswers,
 }: Props) {
   const [justSaved, setJustSaved] = useState(false)
 
@@ -114,6 +116,21 @@ export default function BuilderTopbar({
               {seoScore}
             </span>
           )}
+        </button>
+      )}
+
+      {/* What the host wrote in the Google Form */}
+      {onAnswers && (
+        <button
+          onClick={onAnswers}
+          aria-pressed={!!answersOpen}
+          title="What the host wrote in the Google Form"
+          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shadow-sm shrink-0 ${
+            answersOpen ? 'bg-brand-600 text-white' : 'bg-stone-700 hover:bg-stone-600 text-stone-200'
+          }`}
+        >
+          <ClipboardList size={12} />
+          <span className="hidden sm:inline">Answers</span>
         </button>
       )}
 
