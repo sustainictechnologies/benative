@@ -6,8 +6,13 @@
  * as HOST_FORM_SECRET, and the same code in Vercel → Settings → Environment Variables.
  *
  * Run once:  1. checkConnection   2. turnOn
- * Optional:  sendOldResponses (responses from before it was turned on, or any that failed)
+ * Optional:  showResponses, then sendChosen (only the earlier responses you pick)
+ *            sendOldResponses (EVERY response from before it was turned on, or any that failed)
  */
+
+// For sendChosen: the numbers that showResponses lists, for example [2] or [1, 4]
+var SEND = []
+
 var ADDRESS = 'https://www.benative.in/api/host-form'
 
 function post_(body) {
@@ -45,6 +50,39 @@ function turnOff() {
 /** Runs by itself on each response. If sending fails, Google emails you and sendOldResponses tries again. */
 function onHostFormSubmit(e) {
   send_(e.response)
+}
+
+/** Lists every response with its number. Sends nothing. */
+function showResponses() {
+  var props = PropertiesService.getScriptProperties(), list = FormApp.getActiveForm().getResponses()
+  list.forEach(function (r, i) {
+    Logger.log(label_(r, i + 1) + (props.getProperty('sent_' + r.getId()) ? ' (already sent)' : ' (not sent)'))
+  })
+  Logger.log('Responses: ' + list.length + '. Put the numbers you want in SEND at the top, save, then run sendChosen.')
+}
+
+/** Sends only the responses numbered in SEND. If one of the numbers is wrong, nothing is sent. */
+function sendChosen() {
+  var list = FormApp.getActiveForm().getResponses(), chosen = [].concat(SEND)
+  if (!chosen.length) throw new Error('SEND is empty. Run showResponses, put the numbers in SEND at the top, and save.')
+  var wrong = chosen.filter(function (n) { return !list[n - 1] })
+  if (wrong.length) throw new Error('Nothing sent. Not in the list: ' + wrong.join(', ') + '. Run showResponses again.')
+  chosen.forEach(function (n) {
+    var r = list[n - 1], label = label_(r, n)
+    try { Logger.log(label + (send_(r) ? ': sent, see Admin → Drafts' : ': already sent before, not sent again')) }
+    catch (err) { Logger.log(label + ': FAILED. ' + err.message) }
+  })
+}
+
+// "2. 14 May 2026: homestay name, village"
+function label_(response, n) {
+  function answerTo(start) {
+    var found = response.getItemResponses().filter(function (item) { return start.test(item.getItem().getTitle().trim()) })[0]
+    return found ? String(found.getResponse() || '').replace(/\s+/g, ' ').trim().slice(0, 60) : ''
+  }
+  var date = Utilities.formatDate(response.getTimestamp(), Session.getScriptTimeZone(), 'd MMM yyyy')
+  var village = answerTo(/^village/i)
+  return n + '. ' + date + ': ' + (answerTo(/^homestay name/i) || '(no homestay name)') + (village ? ', ' + village : '')
 }
 
 /** Sends the responses that have not been sent yet, oldest first. */
