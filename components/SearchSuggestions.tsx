@@ -35,6 +35,9 @@ const rowClass = 'flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-lef
 interface Props {
   term:     string
   hits:     SearchHit[] | null   // null while a search is running
+  // Discover, when the list shows a place's stays: how many, and where ("near Tilari, Maharashtra").
+  // They may be more than the stays with the typed words in their name or address.
+  place?:   { where: string; count: number } | null
   onClose:  () => void           // called on every choice
   // A place, a kind of stay or "See all": a link to this address (homepage),
   // or, without one, a search for those words on the same page (Discover)
@@ -54,7 +57,7 @@ function Choice({ q, className, children, onClose, linkFor, onSearch }: ChoicePr
 }
 
 // The list under a search box: matching homestays, places and kinds of stay
-export default function SearchSuggestions({ term, hits, onClose, linkFor, onSearch }: Props) {
+export default function SearchSuggestions({ term, hits, place, onClose, linkFor, onSearch }: Props) {
   const pick   = { onClose, linkFor, onSearch }
   const groups = hits && hits.length > 0 ? groupSuggestions(term, hits) : null
 
@@ -62,6 +65,10 @@ export default function SearchSuggestions({ term, hits, onClose, linkFor, onSear
     <div className="absolute left-0 right-0 top-full mt-2 z-30 bg-white rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.18)] p-3 max-h-[22rem] overflow-y-auto">
       {!hits ? (
         <p className="text-sm text-stone-400 px-2 py-1.5">Searching…</p>
+      ) : hits.length === 0 && place ? (
+        <Choice q={term} {...pick} className={`${rowClass} text-sm font-semibold text-brand-800`}>
+          <MapPin size={15} aria-hidden /> See {staysWord(place.count)} {place.where}
+        </Choice>
       ) : hits.length === 0 ? (
         <div className="px-2 py-1.5 space-y-2.5">
           <p className="text-sm text-stone-700">No stays match “{term}” yet.</p>
@@ -77,7 +84,9 @@ export default function SearchSuggestions({ term, hits, onClose, linkFor, onSear
       ) : (
         <div className="space-y-3">
           <Choice q={term} {...pick} className={`${rowClass} text-sm font-semibold text-brand-800`}>
-            <Search size={15} aria-hidden /> See {staysWord(hits.length)} for “{term}”
+            {place
+              ? <><MapPin size={15} aria-hidden /> See {staysWord(place.count)} {place.where}</>
+              : <><Search size={15} aria-hidden /> See {staysWord(hits.length)} for “{term}”</>}
           </Choice>
 
           {groups && groups.stays.length > 0 && (

@@ -20,7 +20,7 @@ import { INDIA, toDiscoverCard } from '@/lib/discoverStays'
 import { SUB_CATEGORY_GROUPS, type SubCategory } from '@/lib/subCategories'
 import { searchHomestays, groupSuggestions, MIN_SEARCH_LENGTH, type SearchHit } from '@/lib/search'
 import SearchSuggestions from '@/components/SearchSuggestions'
-import { findPlace, insidePlace, distanceKm, type Place } from '@/lib/places'
+import { findPlace, insidePlace, namesPlace, distanceKm, type Place, type StayPoint } from '@/lib/places'
 import type { MapFocus } from './DiscoverMap'
 
 interface MapBounds { south: number; north: number; west: number; east: number }
@@ -132,8 +132,21 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
   // When the words are a place (a town, district, state…): the place, the words it was found for,
   // and the stays whose own village or district matched the words
   const [placeFor,   setPlaceFor]   = useState<{ term: string; place: Place; namedIds: Set<string> } | null>(null)
+  const [placeChecked, setPlaceChecked] = useState<string | null>(null)   // the words last looked up as a place
   const searchTerm = searchText.trim()
   const searching  = searchTerm.length >= MIN_SEARCH_LENGTH
+
+  // Where every live homestay is, read once, at the first search: when small places share a name,
+  // the one nearest a homestay is meant
+  const stayPoints = useRef<Promise<StayPoint[]> | null>(null)
+  const getStayPoints = useCallback(() => {
+    stayPoints.current ??= (async () => {
+      const { data } = await supabase.from('homestays').select('latitude, longitude').neq('latitude', 0)
+      if (!data) stayPoints.current = null   // could not be read: tried again at the next search
+      return (data ?? []) as StayPoint[]
+    })()
+    return stayPoints.current
+  }, [supabase])
 
   // Phones get a shorter hint in the search box, so it fits beside the round Search button
   const [narrowScreen, setNarrowScreen] = useState(false)
@@ -249,6 +262,7 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
     if (!searching) {
       setSearchHits(null)
       setPlaceFor(null)
+      setPlaceChecked(null)
       setSearchBusy(false)
       keepInAddress(null)
       return
@@ -256,7 +270,8 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
     let cancelled = false
     setSearchBusy(true)
     const timer = setTimeout(async () => {
-      const placeLookup = findPlace(searchTerm)   // runs alongside the homestay search
+      // Runs alongside the homestay search
+      const placeLookup = getStayPoints().then(points => findPlace(searchTerm, points)).catch(() => null)
       const hits = await searchHomestays(supabase, searchTerm)
       if (cancelled) return
       setSearchHits(hits)
@@ -271,13 +286,15 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
 
       // If our stays name this place but none lies inside the area found, OpenStreetMap found a
       // different place with the same name (a Kasal elsewhere in India): search as words instead
-      const named = hits.filter(h => h.place_score >= 0.6)
+      const found = place
+      const named = hits.filter(h => h.place_score >= 0.6 && (!found || namesPlace(found, h)))
       if (place && named.length > 0 && !named.some(h => insidePlace(place!, h.latitude, h.longitude))) place = null
 
       setPlaceFor(place ? { term: searchTerm, place, namedIds: new Set(named.map(h => h.id)) } : null)
+      setPlaceChecked(searchTerm)
     }, 300)
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [searchTerm, searching, supabase])
+  }, [searchTerm, searching, supabase, getStayPoints])
 
   // ── Effect: fetch homestays whenever filters / bounds change ─────
   useEffect(() => {
@@ -443,7 +460,11 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
           {suggestOpen && searching && (
             <SearchSuggestions
               term={searchTerm}
-              hits={searchBusy ? null : searchHits}
+              // "No stays match" waits for the place to be looked up: there may be stays near it
+              hits={searchBusy || (searchHits?.length === 0 && (isLoading || placeChecked !== searchTerm)) ? null : searchHits}
+              place={activePlace && placeView?.inside.length && !busy
+                ? { where: `${activePlace.outline ? 'in' : 'near'} ${activePlace.label}`, count: placeView.inside.length }
+                : null}
               onClose={() => setSuggestOpen(false)}
               onSearch={q => { setSearchText(q); showResults() }}
             />
