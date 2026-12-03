@@ -950,12 +950,8 @@ const ROOM_IMG_DEFAULTS = [
   'https://images.unsplash.com/photo-1586611292717-f828b167408c?w=400&q=70',
 ]
 
-const DEFAULT_ROOMS = [
-  { name: 'Garden View Room', guests: '2 Guests' },
-  { name: 'Family Room',      guests: '3 – 4 Guests' },
-  { name: 'Cottage Room',     guests: '2 Guests' },
-]
-
+// No sample rooms are added: a section without rooms stays empty until real ones are added. Samples added here
+// were saved by the next Publish and showed on live pages as if they were the homestay's own rooms.
 function RoomsPreview({ id }: { id: string }) {
   const { getText, updateText, updateImage, previewMode } = useBuilder()
   const theme = useBlockTheme(id)
@@ -964,18 +960,6 @@ function RoomsPreview({ id }: { id: string }) {
     try { return JSON.parse(getText(id, 'rooms-meta', '[]')) } catch { return [] }
   }
   const saveIds = (next: string[]) => updateText(id, 'rooms-meta', JSON.stringify(next))
-
-  useEffect(() => {
-    if (!getText(id, 'rooms-meta', '')) {
-      const ids = DEFAULT_ROOMS.map((_, i) => `rm-${Date.now() + i}`)
-      saveIds(ids)
-      ids.forEach((rid, i) => {
-        updateText(id, `${rid}-name`,   DEFAULT_ROOMS[i].name)
-        updateText(id, `${rid}-guests`, DEFAULT_ROOMS[i].guests)
-      })
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
 
   const ids = getIds()
 
