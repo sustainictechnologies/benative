@@ -6,6 +6,7 @@ import { useBuilder } from '../BuilderContext'
 import { ALL_ACTIVITIES } from '@/lib/activities'
 import { createClient } from '@/lib/supabase/client'
 import { createCustomActivity } from '@/lib/actions/customActivities'
+import { SortableArea, SortableItem, arrayMove } from './Sortable'
 
 export interface ActivityItem {
   id: string
@@ -70,6 +71,8 @@ export default function ActivityLogBlock({ blockId }: Props) {
 
   const selected    = parseSelected(getText(blockId, 'activities', JSON.stringify(DEFAULT_IDS)))
   const selectedIds = selected.map(a => a.id)
+  // For dragging: one different id per card, even if an activity was saved twice
+  const dragIds     = selectedIds.map((aid, i) => selectedIds.indexOf(aid) === i ? aid : `${aid}~${i}`)
 
   // Load custom activities from Supabase
   useEffect(() => {
@@ -315,9 +318,15 @@ export default function ActivityLogBlock({ blockId }: Props) {
           {!previewMode && <p className="text-xs text-stone-300 mt-1">Click "+ Add Activity" above to get started</p>}
         </div>
       ) : (
+        // The cards can be dragged into another order
+        <SortableArea
+          ids={dragIds} layout="grid"
+          onMove={(from, to) => updateText(blockId, 'activities', JSON.stringify(arrayMove(selected, from, to)))}
+        >
         <div className="grid grid-cols-2 gap-2">
-          {selected.map(a => (
-            <div key={a.id} className="relative group/act flex items-start gap-2.5 p-3 bg-white border border-stone-100 rounded-xl hover:border-brand-200 hover:shadow-sm transition-all">
+          {selected.map((a, i) => (
+            <SortableItem key={dragIds[i]} id={dragIds[i]} disabled={previewMode} className="flex" handleClassName="-left-2 top-1/2 -translate-y-1/2 w-4 h-6">
+            <div className="relative group/act flex-1 flex items-start gap-2.5 p-3 bg-white border border-stone-100 rounded-xl hover:border-brand-200 hover:shadow-sm transition-all">
               {a.iconUrl ? (
                 <img src={a.iconUrl} alt={a.label} className="w-8 h-8 rounded-lg object-cover shrink-0 mt-0.5" />
               ) : (
@@ -336,8 +345,10 @@ export default function ActivityLogBlock({ blockId }: Props) {
                 </button>
               )}
             </div>
+            </SortableItem>
           ))}
         </div>
+        </SortableArea>
       )}
     </div>
   )

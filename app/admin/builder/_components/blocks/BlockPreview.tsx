@@ -9,6 +9,7 @@ import type { LucideIcon } from 'lucide-react'
 import EditableImage from '../EditableImage'
 import EditableText from '../EditableText'
 import ActivityLogBlock from './ActivityLogBlock'
+import { SortableArea, SortableItem, arrayMove } from './Sortable'
 import ImagePickerModal from '../ImagePickerModal'
 import { useBuilder } from '../BuilderContext'
 import type { LayoutRow, LayoutCell, CellType } from '../BuilderContext'
@@ -355,6 +356,7 @@ function EditableList({
   onAdd,
   onRemove,
   onEdit,
+  onMove,
   icon,
   previewMode,
   blockId,
@@ -364,6 +366,7 @@ function EditableList({
   onAdd: (val: string) => void
   onRemove: (i: number) => void
   onEdit: (i: number, val: string) => void
+  onMove?: (from: number, to: number) => void   // given: the lines can be dragged into another order
   icon: React.ReactNode
   previewMode: boolean
   blockId?: string
@@ -389,9 +392,15 @@ function EditableList({
           <span>Bullet style</span>
         </button>
       )}
+    <SortableArea ids={items.map((_, i) => `line-${i}`)} layout="list" onMove={(from, to) => onMove?.(from, to)}>
     <ul className="space-y-1">
       {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-1.5 group/item">
+        <SortableItem
+          key={i} id={`line-${i}`} as="li" level="line"
+          disabled={!onMove || previewMode || editingIdx === i}
+          className="flex items-start gap-1.5 group/item"
+          handleClassName="-left-4 top-0 w-3.5 h-4"
+        >
           <span className="mt-1 shrink-0">{getIcon(i)}</span>
           {!previewMode && editingIdx === i ? (
             <input
@@ -421,7 +430,7 @@ function EditableList({
               <X size={11} />
             </button>
           )}
-        </li>
+        </SortableItem>
       ))}
       {!previewMode && (
         <li className="mt-1.5">
@@ -449,6 +458,7 @@ function EditableList({
         </li>
       )}
     </ul>
+    </SortableArea>
     </div>
   )
 }
@@ -462,9 +472,10 @@ const DEFAULT_RULES_DATA = [
 ]
 
 function RulesSectionBlock({
-  blockId, sectionId, onRemove, showRemove, previewMode,
+  blockId, sectionId, onRemove, showRemove, previewMode, movableLines = false,
 }: {
   blockId: string; sectionId: string; onRemove: () => void; showRemove: boolean; previewMode: boolean
+  movableLines?: boolean   // the lines can be dragged into another order
 }) {
   const { getText, updateText } = useBuilder()
   const getItems = (): string[] => { try { return JSON.parse(getText(blockId, `${sectionId}-items`, '[]')) } catch { return [] } }
@@ -488,6 +499,7 @@ function RulesSectionBlock({
         onAdd={val => saveItems([...items, val])}
         onRemove={i => saveItems(items.filter((_, idx) => idx !== i))}
         onEdit={(i, val) => { const next = [...items]; next[i] = val; saveItems(next) }}
+        onMove={movableLines ? (from, to) => saveItems(arrayMove(items, from, to)) : undefined}
       />
       {!previewMode && showRemove && (
         <button
@@ -497,6 +509,14 @@ function RulesSectionBlock({
       )}
     </div>
   )
+}
+
+// Moving a card in House Rules or How to Reach: each row keeps its number of cards, and the cards move through
+// the places in reading order
+function moveCardInRows<R extends { cols: string[] }>(rows: R[], from: number, to: number): R[] {
+  const moved = arrayMove(rows.flatMap(r => r.cols), from, to)
+  let next = 0
+  return rows.map(r => ({ ...r, cols: r.cols.map(() => moved[next++]) }))
 }
 
 function RulesBlockPreview({ id }: { id: string }) {
@@ -558,19 +578,26 @@ function RulesBlockPreview({ id }: { id: string }) {
         />
       </div>
 
+      <SortableArea ids={rows.flatMap(r => r.cols)} layout="stay" onMove={(from, to) => saveRows(moveCardInRows(rows, from, to))}>
       <div className="space-y-3">
         {rows.map(row => (
           <div key={row.rowId} className="relative group/row">
             <div className="flex gap-3 items-stretch">
               {row.cols.map(secId => (
-                <RulesSectionBlock
-                  key={secId}
-                  blockId={id}
-                  sectionId={secId}
-                  onRemove={() => removeColumn(row.rowId, secId)}
-                  showRemove={true}
-                  previewMode={previewMode}
-                />
+                <SortableItem
+                  key={secId} id={secId} disabled={previewMode}
+                  className="flex-1 min-w-0 flex rounded-xl"
+                  handleClassName="-top-2 -left-2 w-5 h-5 rounded-full"
+                >
+                  <RulesSectionBlock
+                    blockId={id}
+                    sectionId={secId}
+                    onRemove={() => removeColumn(row.rowId, secId)}
+                    showRemove={true}
+                    previewMode={previewMode}
+                    movableLines
+                  />
+                </SortableItem>
               ))}
               {!previewMode && (
                 <button
@@ -585,6 +612,7 @@ function RulesBlockPreview({ id }: { id: string }) {
           </div>
         ))}
       </div>
+      </SortableArea>
 
       {!previewMode && (
         <button
@@ -666,19 +694,26 @@ function HowToReachPreview({ id }: { id: string }) {
         />
       </div>
 
+      <SortableArea ids={rows.flatMap(r => r.cols)} layout="stay" onMove={(from, to) => saveRows(moveCardInRows(rows, from, to))}>
       <div className="space-y-3">
         {rows.map(row => (
           <div key={row.rowId} className="relative group/row">
             <div className="flex gap-3 items-stretch">
               {row.cols.map(secId => (
-                <RulesSectionBlock
-                  key={secId}
-                  blockId={id}
-                  sectionId={secId}
-                  onRemove={() => removeColumn(row.rowId, secId)}
-                  showRemove={true}
-                  previewMode={previewMode}
-                />
+                <SortableItem
+                  key={secId} id={secId} disabled={previewMode}
+                  className="flex-1 min-w-0 flex rounded-xl"
+                  handleClassName="-top-2 -left-2 w-5 h-5 rounded-full"
+                >
+                  <RulesSectionBlock
+                    blockId={id}
+                    sectionId={secId}
+                    onRemove={() => removeColumn(row.rowId, secId)}
+                    showRemove={true}
+                    previewMode={previewMode}
+                    movableLines
+                  />
+                </SortableItem>
               ))}
               {!previewMode && (
                 <button
@@ -693,6 +728,7 @@ function HowToReachPreview({ id }: { id: string }) {
           </div>
         ))}
       </div>
+      </SortableArea>
 
       {!previewMode && (
         <button
@@ -871,11 +907,17 @@ function GalleryPreview({ id }: { id: string }) {
         </div>
       )}
 
+      {/* Photos can be dragged to another place; each moves with its shape and description */}
+      <SortableArea ids={visibleMeta.map(m => m.key)} layout="stay" onMove={(from, to) => saveMeta(arrayMove(meta, from, to))}>
       <div className="grid grid-cols-3 gap-px items-start grid-flow-row-dense">
         {visibleMeta.map((item, i) => {
           const isLastVisible = showPlusOverlay && i === visibleMeta.length - 1
           return (
-            <div key={item.key} className={item.ratio === 'landscape' ? 'col-span-3' : 'col-span-1'}>
+            <SortableItem
+              key={item.key} id={item.key} disabled={previewMode}
+              className={item.ratio === 'landscape' ? 'col-span-3' : 'col-span-1'}
+              handleClassName="top-1 left-1 w-6 h-6"
+            >
               <div className={`relative group/slot overflow-hidden ${RATIO_CLASS[item.ratio]}`}>
                 <EditableImage
                   blockId={id} imageKey={item.key}
@@ -935,10 +977,11 @@ function GalleryPreview({ id }: { id: string }) {
                   className="w-full text-[11px] px-2 py-1.5 bg-stone-50 border-t border-stone-100 text-stone-700 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-inset focus:ring-brand-300"
                 />
               )}
-            </div>
+            </SortableItem>
           )
         })}
       </div>
+      </SortableArea>
     </div>
   )
 }
@@ -1035,10 +1078,15 @@ function RoomsPreview({ id }: { id: string }) {
         </p>
       )}
 
-      {/* 3-column card grid */}
+      {/* 3-column card grid; the cards can be dragged into another order */}
+      <SortableArea ids={ids} layout="grid" onMove={(from, to) => saveIds(arrayMove(ids, from, to))}>
       <div className="grid grid-cols-3 gap-3">
         {ids.map(roomId => (
-          <div key={roomId} className="relative group/room rounded-xl border border-stone-200 bg-white p-3">
+          <SortableItem
+            key={roomId} id={roomId} disabled={previewMode}
+            className="group/room rounded-xl border border-stone-200 bg-white p-3"
+            handleClassName="-top-2 -left-2 w-5 h-5 rounded-full"
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-stone-50 flex items-center justify-center shrink-0">
                 <BedDouble size={18} className="text-green-700" />
@@ -1064,9 +1112,10 @@ function RoomsPreview({ id }: { id: string }) {
                 className="absolute top-1.5 right-1.5 w-5 h-5 bg-rose-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/room:opacity-100 transition-opacity text-[10px] z-10"
               >×</button>
             )}
-          </div>
+          </SortableItem>
         ))}
       </div>
+      </SortableArea>
 
     </div>
   )
@@ -1364,9 +1413,15 @@ function FoodPreview({ id }: { id: string }) {
             </p>
           )}
 
+          {/* The dishes can be dragged into another order */}
+          <SortableArea ids={ids} layout="grid" onMove={(from, to) => saveIds(arrayMove(ids, from, to))}>
           <div className="grid grid-cols-3 gap-x-3 gap-y-1">
             {ids.map(fid => (
-              <div key={fid} className="relative group/dish flex items-start gap-1.5 py-1">
+              <SortableItem
+                key={fid} id={fid} disabled={previewMode} level="line"
+                className="group/dish flex items-start gap-1.5 py-1"
+                handleClassName="-left-3.5 top-1.5 w-3.5 h-4"
+              >
                 <span className="text-green-600 text-sm leading-snug shrink-0">•</span>
                 <EditableText
                   blockId={id} textKey={`${fid}-name`}
@@ -1380,17 +1435,23 @@ function FoodPreview({ id }: { id: string }) {
                     className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover/dish:opacity-100 transition-opacity text-[9px] z-10"
                   >×</button>
                 )}
-              </div>
+              </SortableItem>
             ))}
           </div>
+          </SortableArea>
         </div>
       </div>
 
-      {/* Highlights strip */}
+      {/* Highlights strip; the highlights can be dragged into another order */}
       {hids.length > 0 && (
+        <SortableArea ids={hids} layout="grid" onMove={(from, to) => saveHighlightIds(arrayMove(hids, from, to))}>
         <div className="border-t border-stone-100 bg-stone-50 grid grid-cols-4 divide-x divide-stone-100">
           {hids.map(hid => (
-            <div key={hid} className="flex flex-col items-center gap-0.5 py-4 px-2 text-center">
+            <SortableItem
+              key={hid} id={hid} disabled={previewMode}
+              className="flex flex-col items-center gap-0.5 py-4 px-2 text-center"
+              handleClassName="top-1 left-1 w-5 h-5"
+            >
               <FoodIconPicker blockId={id} textKey={`${hid}-icon`} defaultValue="leaf" forHighlight />
               <EditableText
                 blockId={id} textKey={`${hid}-label`}
@@ -1404,9 +1465,10 @@ function FoodPreview({ id }: { id: string }) {
                 className="hidden sm:block text-xs text-stone-400"
                 as="p"
               />
-            </div>
+            </SortableItem>
           ))}
         </div>
+        </SortableArea>
       )}
     </div>
   )
@@ -1662,6 +1724,7 @@ function ListCell({ blockId, cellId }: { blockId: string; cellId: string }) {
       onAdd={val => saveItems([...items, val])}
       onRemove={i => saveItems(items.filter((_, idx) => idx !== i))}
       onEdit={(i, val) => { const next = [...items]; next[i] = val; saveItems(next) }}
+      onMove={(from, to) => saveItems(arrayMove(items, from, to))}
     />
   )
 }
@@ -1692,7 +1755,7 @@ const COL_GRID: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3
 const NEXT_COLS: Record<number, 1 | 2 | 3> = { 1: 2, 2: 3, 3: 1 }
 
 function LayoutSection({ blockId }: { blockId: string }) {
-  const { getText, previewMode, removeLayoutRow, setRowCols, clearCell } = useBuilder()
+  const { getText, updateText, previewMode, removeLayoutRow, setRowCols, clearCell } = useBuilder()
 
   const rows: LayoutRow[] = (() => {
     try { return JSON.parse(getText(blockId, 'layout-rows', '[]')) } catch { return [] }
@@ -1720,9 +1783,17 @@ function LayoutSection({ blockId }: { blockId: string }) {
         </div>
       ))}
 
-      {/* Layout rows */}
+      {/* Layout rows (the Text, Image and List elements added to the block); they can be dragged into another order */}
+      <SortableArea
+        ids={rows.map(r => r.id)} layout="list"
+        onMove={(from, to) => updateText(blockId, 'layout-rows', JSON.stringify(arrayMove(rows, from, to)))}
+      >
       {rows.map((row: LayoutRow) => (
-        <div key={row.id} className="relative group/lrow">
+        <SortableItem
+          key={row.id} id={row.id} disabled={previewMode}
+          className="group/lrow"
+          handleClassName="-top-2.5 left-0 w-5 h-5"
+        >
           {/* Row controls */}
           {!previewMode && (
             <div className="absolute -top-2.5 right-0 flex items-center gap-1 z-20 opacity-0 group-hover/lrow:opacity-100 transition-opacity">
@@ -1758,8 +1829,9 @@ function LayoutSection({ blockId }: { blockId: string }) {
               </div>
             ))}
           </div>
-        </div>
+        </SortableItem>
       ))}
+      </SortableArea>
     </div>
   )
 }
