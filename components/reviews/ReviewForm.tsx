@@ -65,7 +65,7 @@ export default function ReviewForm({ homestayId, slug, user }: Props) {
         <div className="flex-1">
           <p className="font-semibold text-stone-800 text-sm mb-1">Share your experience</p>
           <p className="text-xs text-stone-500">
-            Sign in with Google to leave a verified community review.
+            Sign in with Google to leave a community review.
           </p>
         </div>
         <button

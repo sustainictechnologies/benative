@@ -22,7 +22,7 @@ export default function FinalCTA({ imageMap = {} }: { imageMap?: Record<string, 
             Ready to experience Hidden India?
           </h2>
           <p className="text-white/70 mb-8 max-w-md mx-auto text-lg">
-            Browse verified homestays across mountains, forests, villages, and coastlines. Call the host directly. Pay zero fees.
+            Browse homestays across mountains, forests, villages, and coastlines. Contact the host directly. No booking commission.
           </p>
           <Link
             href="/discover"

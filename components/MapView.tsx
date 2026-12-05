@@ -8,7 +8,6 @@ import L from 'leaflet'
 import Link from 'next/link'
 import type { HomestayWithCategories } from '@/types/blocks.types'
 import type { NominatimPlace } from './FilterSidebar'
-import { ShieldCheck } from 'lucide-react'
 
 export interface MapBounds {
   south: number
@@ -108,9 +107,6 @@ export default function MapView({ homestays, selectedPlace = null, onBoundsChang
             <div className="min-w-[180px]">
               <div className="flex items-start gap-1.5 mb-1">
                 <span className="font-semibold text-sm text-stone-900 leading-tight">{h.title}</span>
-                {h.is_verified && (
-                  <ShieldCheck size={13} className="text-brand-600 shrink-0 mt-0.5" />
-                )}
               </div>
               <p className="text-xs text-stone-500 mb-2">
                 {h.village_name}, {h.location_district}

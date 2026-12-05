@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, ShieldCheck, Phone } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 import type { HomestayWithCategories } from '@/types/blocks.types'
 import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
 
@@ -28,11 +28,6 @@ export default function HomestayCard({ homestay: h }: Props) {
           <div className="w-full h-full bg-gradient-to-br from-brand-100 to-stone-200 flex items-center justify-center">
             <MapPin size={24} className="text-brand-300" />
           </div>
-        )}
-        {h.is_verified && (
-          <span className="absolute top-2 left-2 flex items-center gap-1 bg-white/90 backdrop-blur-sm text-brand-700 text-xs font-semibold px-2 py-1 rounded-full shadow-sm">
-            <ShieldCheck size={11} /> Verified
-          </span>
         )}
       </div>
 

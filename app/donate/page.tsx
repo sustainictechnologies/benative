@@ -4,7 +4,7 @@ import { Heart } from 'lucide-react'
 
 export const metadata = pageMetadata({
   title: 'Donate · BeNative',
-  description: 'Support BeNative and help keep the platform free for rural host families and travellers across India.',
+  description: 'Support BeNative and help build a responsible tourism community for host families and travellers across India.',
   path: '/donate',
 })
 
@@ -17,7 +17,7 @@ export default function DonatePage() {
         </div>
         <h1 className="text-2xl font-bold text-stone-900">Support Sustainable Traveling</h1>
         <p className="text-stone-500 text-sm leading-relaxed">
-          Your contribution helps us keep this platform free for rural host families and conscious travellers across India.
+          Your contribution helps us build a responsible tourism community for rural host families and conscious travellers across India.
         </p>
         <p className="text-xs text-stone-400 bg-stone-50 rounded-xl px-4 py-3">
           Payment coming soon. Get in touch at{' '}

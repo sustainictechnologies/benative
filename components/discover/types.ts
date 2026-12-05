@@ -13,13 +13,11 @@ export interface Landscape {
 }
 
 export interface PracticalFilters {
-  verifiedOnly: boolean
   languages: string[]
   practicalSlugs: string[]
 }
 
 export const EMPTY_PRACTICAL_FILTERS: PracticalFilters = {
-  verifiedOnly: false,
   languages: [],
   practicalSlugs: [],
 }

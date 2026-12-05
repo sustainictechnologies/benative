@@ -1,6 +1,6 @@
 import { pageMetadata } from '@/lib/site'
 import HostRegistrationForm from './HostRegistrationForm'
-import { Home, ShieldCheck, Phone, Leaf } from 'lucide-react'
+import { Home, HeartHandshake, Phone, Leaf } from 'lucide-react'
 
 export const metadata = pageMetadata({
   title: 'List Your Homestay · BeNative',
@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 const perks = [
   { icon: Leaf,        title: 'Zero Commission',   body: 'BeNative never takes a cut. 100% of what guests pay goes directly to you.' },
   { icon: Phone,       title: 'Direct Contact',    body: 'Guests call or WhatsApp you directly. No middleman, no chatbot.' },
-  { icon: ShieldCheck, title: 'Verified Badge',    body: 'We personally visit and verify hosts. A verified badge builds trust fast.' },
+  { icon: HeartHandshake, title: 'We Get to Know You', body: 'We call you, understand the stay and experiences you offer, and list your home only with your consent.' },
   { icon: Home,        title: 'Your Own Page',     body: 'A beautiful dedicated page for your homestay, photos, and story.' },
 ]
 

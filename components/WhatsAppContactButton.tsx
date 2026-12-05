@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ShieldCheck, Clock, Eye, EyeOff } from 'lucide-react'
+import { Clock, Eye, EyeOff } from 'lucide-react'
 
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
@@ -41,12 +41,8 @@ export default function WhatsAppContactButton({ hostName, phone, callingWindow }
   return (
     <div className="rounded-2xl bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 p-5 space-y-4">
 
-      {/* Verified host + response time */}
+      {/* Response time */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck size={15} className="text-green-600" />
-          <span className="text-sm font-semibold text-green-800">Verified Host</span>
-        </div>
         <div className="flex items-center gap-1.5 text-xs text-stone-500">
           <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse shrink-0" />
           Usually responds within 2 hrs

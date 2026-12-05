@@ -1,10 +1,10 @@
 import Link from 'next/link'
-import { ArrowRight, Users, Heart, ShieldCheck, Compass } from 'lucide-react'
+import { ArrowRight, Users, Heart, Phone, Compass } from 'lucide-react'
 
 const WHY_ITEMS = [
   { icon: Users,       title: 'Stay With Local Families',  desc: 'Live with locals and experience real hospitality.' },
   { icon: Heart,       title: 'Support Local Communities', desc: 'Your stay helps rural families and local communities.' },
-  { icon: ShieldCheck, title: 'Safe & Verified',           desc: 'Verified hosts and stays you can trust.' },
+  { icon: Phone,       title: 'Hosts We Know',             desc: 'We speak with every host before their homestay goes live.' },
   { icon: Compass,     title: 'Explore Offbeat India',     desc: 'Discover hidden places, nature, culture and local life.' },
 ]
 
@@ -21,15 +21,17 @@ export default function IntroductionSection() {
           <div className="w-12 h-[3px] bg-brand-500 mt-5 mb-8 rounded-full" />
 
           <div className="space-y-4 text-stone-600 text-base sm:text-lg leading-relaxed">
-            <p>Some of the best stays aren't the ones you find everywhere.</p>
             <p>
-              They're the homes you hear about from someone who has been there. The family that welcomes
-              you in, the food that comes from their kitchen, the quiet road you wouldn't have found on
-              your own.
+              Some of the best stays aren't the ones you find everywhere. They're the homes you hear about
+              from someone who has been there: the family that welcomes you in, the food from their kitchen,
+              the quiet road you wouldn't have found on your own.
             </p>
+            {/* Kinds of stays and landscapes, without place names, so it stays true as homestays are added */}
             <p>
-              BeNative is a collection of such places, homes and stays rooted in their surroundings and
-              run by people who know them best.
+              BeNative brings these homes together: family-run village homes, farm stays, forest homes, eco
+              stays and traditional houses across India, in the hills, beside rivers and the sea, and deep in
+              the countryside. We focus on responsible, slow travel, with no booking commission and direct
+              contact with every host.
             </p>
             <p className="font-semibold text-brand-800">Come find a different side of India.</p>
           </div>

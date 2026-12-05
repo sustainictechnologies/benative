@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Check, ArrowRight } from 'lucide-react'
+import { MapPin, ArrowRight } from 'lucide-react'
 import type { HomestayWithCategories } from '@/types/blocks.types'
 
 interface Props {
@@ -43,12 +43,6 @@ export default function PlaceCard({ homestay: h, isHighlighted, onMouseEnter, on
           <div className="w-full h-full flex items-center justify-center">
             <MapPin size={28} className="text-stone-300" />
           </div>
-        )}
-        {h.is_verified && (
-          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10.5px] font-semibold leading-none text-brand-700">
-            <Check size={11} strokeWidth={3} />
-            Verified
-          </span>
         )}
       </div>
 

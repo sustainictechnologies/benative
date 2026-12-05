@@ -14,7 +14,7 @@ interface Props {
 export default function FiltersPanel({ filters, availableLanguages, onApply }: Props) {
   const [draft, setDraft] = useState<PracticalFilters>(filters)
 
-  const selectedCount = (draft.verifiedOnly ? 1 : 0) + draft.languages.length + draft.practicalSlugs.length
+  const selectedCount = draft.languages.length + draft.practicalSlugs.length
 
   function toggle(key: 'languages' | 'practicalSlugs', value: string) {
     setDraft(d => ({
@@ -64,19 +64,6 @@ export default function FiltersPanel({ filters, availableLanguages, onApply }: P
           })}
         </div>
       </div>
-
-      {/* Verified only */}
-      <label className="flex items-center gap-2.5 cursor-pointer group w-fit">
-        <input
-          type="checkbox"
-          checked={draft.verifiedOnly}
-          onChange={e => setDraft(d => ({ ...d, verifiedOnly: e.target.checked }))}
-          className="w-3.5 h-3.5 border-stone-300 accent-brand-700 cursor-pointer"
-        />
-        <span className="text-xs text-stone-600 group-hover:text-stone-900 transition-colors">
-          Verified hosts only
-        </span>
-      </label>
 
       {/* Languages */}
       {availableLanguages.length > 0 && (

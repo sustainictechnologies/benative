@@ -331,7 +331,6 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
           practicalFilters.practicalSlugs.every(s => (h.tag_slugs ?? []).includes(s))
         )
       }
-      if (practicalFilters.verifiedOnly) results = results.filter(h => h.is_verified)
       if (practicalFilters.languages.length > 0) {
         results = results.filter(h =>
           practicalFilters.languages.some(l => (h.languages_spoken ?? []).includes(l))
@@ -407,7 +406,6 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
 
   const totalActiveFilters =
     (selectedSubCat ? 1 : 0) +
-    (practicalFilters.verifiedOnly ? 1 : 0) +
     practicalFilters.languages.length +
     practicalFilters.practicalSlugs.length
 

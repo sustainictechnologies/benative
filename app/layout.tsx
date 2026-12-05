@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <p className="text-[8px] tracking-[0.2em] uppercase text-white/60">Travel Beyond the Guidebook</p>
               </div>
-              <p className="text-xs leading-relaxed">India's slow-travel community network. Real homes, real families, zero fees.</p>
+              <p className="text-xs leading-relaxed">India's slow-travel community network. Real homes, real families, no commission.</p>
             </div>
 
             {/* Nav links */}
@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 border-t border-stone-800 flex items-center justify-between gap-4">
             <div>
               <p className="text-xs text-white font-medium">Support the BeNative mission</p>
-              <p className="text-[10px] text-stone-500 mt-0.5 hidden sm:block">Help us keep this platform free for hosts and travellers.</p>
+              <p className="text-[10px] text-stone-500 mt-0.5 hidden sm:block">Help us grow a responsible tourism community.</p>
             </div>
             <Link
               href="/donate"

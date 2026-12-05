@@ -5,6 +5,7 @@ import IntroductionSection from '@/components/home/IntroductionSection'
 import CategorySection     from '@/components/home/CategorySection'
 import HowItWorks          from '@/components/home/HowItWorks'
 import FinalCTA            from '@/components/home/FinalCTA'
+import HomeFaq             from '@/components/home/HomeFaq'
 import { createClient }    from '@/lib/supabase/server'
 import JsonLd              from '@/components/JsonLd'
 import { pageMetadata, SITE_URL, SITE_NAME } from '@/lib/site'
@@ -68,7 +69,7 @@ export default async function HomePage() {
       {/* The stays switched on for the homepage (Admin → Homestays) */}
       <FeaturedStays />
 
-      {/* 03 — Explore by Categories */}
+      {/* 03 — Explore Homestays by Experience, Place and Home */}
       <CategorySection imageMap={imageMap} />
 
       {/* 04 — Introduction / BeNative proposition */}
@@ -79,6 +80,9 @@ export default async function HomePage() {
 
       {/* 06 — How it Works */}
       <HowItWorks />
+
+      {/* Common questions: the answers from the FAQ page marked onHomepage (lib/faqs.ts) */}
+      <HomeFaq />
     </div>
   )
 }

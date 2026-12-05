@@ -27,7 +27,6 @@ export default function PracticalFiltersDrawer({
   const [isOpen, setIsOpen] = useState(false)
 
   const activeCount =
-    (filters.verifiedOnly ? 1 : 0) +
     filters.languages.length +
     filters.practicalSlugs.length
 
