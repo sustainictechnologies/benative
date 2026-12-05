@@ -28,13 +28,13 @@ export default function GalleryBlock({ data, title, place }: Props) {
     ? data.items.filter(i => i?.url)
     : (data.images ?? []).filter(Boolean).map(url => ({ url: url as string, ratio: 'square' as Ratio }))
 
-  // What each photo shows, for Google Images and screen readers: the description written in the builder and
-  // whose photo it is ("Sunset from the verandah at Povli Forest Homestay, Povli, Sindhudurg"); without one,
-  // "Povli Forest Homestay, Povli, Sindhudurg: photo 2 of 9" ("Gallery photo 2 of 9" without a name)
+  // What each photo shows, for Google Images and screen readers: the description in the builder, exactly as
+  // saved (the builder fills it in with the homestay's name and place, and the admin may rewrite it).
+  // Older photos saved without one: "Povli Forest Homestay, Povli, Sindhudurg: photo 2 of 9"
   const where = [title, place].filter(Boolean).join(', ')
   const altText = (i: number) => {
     const description = photos[i]?.description?.trim()
-    if (description) return where ? `${description} at ${where}` : description
+    if (description) return description
     return where ? `${where}: photo ${i + 1} of ${photos.length}` : `Gallery photo ${i + 1} of ${photos.length}`
   }
 

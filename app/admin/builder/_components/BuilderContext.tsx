@@ -36,6 +36,8 @@ interface BuilderContextValue {
   setRowCols:             (blockId: string, rowId: string, cols: 1 | 2 | 3) => void
   setCellType:            (blockId: string, rowId: string, cellId: string, type: CellType) => void
   clearCell:              (blockId: string, rowId: string, cellId: string) => void
+  /** "Povli Forest Homestay, Povli, Sindhudurg": the start of the description pre-filled under each gallery photo */
+  photoDescriptionBase:   string
 }
 
 export const BuilderContext = createContext<BuilderContextValue>({
@@ -54,6 +56,7 @@ export const BuilderContext = createContext<BuilderContextValue>({
   setRowCols:             () => {},
   setCellType:            () => {},
   clearCell:              () => {},
+  photoDescriptionBase:   '',
 })
 
 export function useBuilder() {

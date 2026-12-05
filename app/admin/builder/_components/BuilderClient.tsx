@@ -33,7 +33,7 @@ import SeoPanel from './SeoPanel'
 import HostAnswersPanel from './HostAnswersPanel'
 import type { HostAnswers } from '@/lib/hostForm'
 import { analyzeSeo, builderAutoSeo } from './seoChecks'
-import { type HomestaySeo, EMPTY_SEO, hasSeo } from '@/lib/homestaySeo'
+import { type HomestaySeo, EMPTY_SEO, hasSeo, joinPlace } from '@/lib/homestaySeo'
 import { toSlug } from '@/lib/homestaySlug'
 import { newHomestayBlocks, NEW_HOMESTAY_NAME, NEW_HOMESTAY_ADDRESS } from '@/lib/homestayTemplate'
 
@@ -637,6 +637,13 @@ export default function BuilderClient() {
   }, [])
 
   /* ── Context value ───────────────────────────────────── */
+  // The homestay's name and place, as the live page shows them: pre-filled as each gallery photo's description
+  const photoDescriptionBase = useMemo(() => {
+    const parts = pageAddress.split(',').map(s => s.trim())
+    const place = joinPlace(parts[0] ?? '', parts[1] ?? parts[0] ?? '')
+    return [pageName.trim(), place].filter(Boolean).join(', ')
+  }, [pageName, pageAddress])
+
   const contextValue = useMemo(() => ({
     updateImage,
     getImage,
@@ -653,7 +660,8 @@ export default function BuilderClient() {
     setRowCols,
     setCellType,
     clearCell,
-  }), [updateImage, getImage, updateText, getText, previewMode, selectedElement, selectedId, addSubTextToSelected, removeSubText, addLayoutRow, removeLayoutRow, setRowCols, setCellType, clearCell])
+    photoDescriptionBase,
+  }), [updateImage, getImage, updateText, getText, previewMode, selectedElement, selectedId, addSubTextToSelected, removeSubText, addLayoutRow, removeLayoutRow, setRowCols, setCellType, clearCell, photoDescriptionBase])
 
   /* ── Drag handlers ───────────────────────────────────── */
   const handleDragStart = ({ active }: DragStartEvent) => {

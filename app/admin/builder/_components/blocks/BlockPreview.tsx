@@ -841,7 +841,7 @@ const GALLERY_PLACEHOLDER = 'https://images.unsplash.com/photo-1470770841072-f97
 const GALLERY_VISIBLE_LIMIT = 6
 
 function GalleryPreview({ id }: { id: string }) {
-  const { getText, updateText, updateImage, previewMode } = useBuilder()
+  const { getText, updateText, getImage, updateImage, previewMode, photoDescriptionBase } = useBuilder()
   const theme = useBlockTheme(id)
   const [expanded, setExpanded] = useState(false)
 
@@ -874,7 +874,27 @@ function GalleryPreview({ id }: { id: string }) {
     saveMeta(meta.filter(m => m.key !== key))
     updateImage(id, key, null)
     updateText(id, `${key}-desc`, null)
+    updateText(id, `${key}-desc-auto`, null)
   }
+
+  // Each photo's description box starts filled in: "Povli Forest Homestay, Povli, Sindhudurg: photo 2".
+  // A filled-in text follows the name and address while they change (marked "-desc-auto"); once the admin
+  // edits the box, the text is theirs and is published exactly as written.
+  const photoKeys = meta.filter(m => getImage(id, m.key, '').startsWith('http')).map(m => m.key)
+  const photoKeysSig = photoKeys.join('|')
+  useEffect(() => {
+    if (!photoDescriptionBase) return
+    photoKeys.forEach((key, i) => {
+      const current = getText(id, `${key}-desc`, '').trim()
+      const isAuto  = getText(id, `${key}-desc-auto`, '') === 'true'
+      if (current && !isAuto) return
+      const filled = `${photoDescriptionBase}: photo ${i + 1}`
+      if (current === filled) return
+      updateText(id, `${key}-desc`, filled)
+      updateText(id, `${key}-desc-auto`, 'true')
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, photoDescriptionBase, photoKeysSig])
 
   const setRatio = (key: string, ratio: GalleryRatio) =>
     saveMeta(meta.map(m => m.key === key ? { ...m, ratio } : m))
@@ -970,7 +990,7 @@ function GalleryPreview({ id }: { id: string }) {
               {!previewMode && (
                 <input
                   value={getText(id, `${item.key}-desc`, '')}
-                  onChange={e => updateText(id, `${item.key}-desc`, e.target.value || null)}
+                  onChange={e => { updateText(id, `${item.key}-desc`, e.target.value || null); updateText(id, `${item.key}-desc-auto`, null) }}
                   maxLength={120}
                   placeholder="Describe this photo"
                   title={'What the photo shows, e.g. "Sunset from the verandah". Google Images and screen readers use it.'}
