@@ -74,6 +74,7 @@ interface PageText {
   photos:     number
   galleryPhotos:    number
   describedPhotos:  number   // gallery photos with a description written under them
+  autoPhotos:       number   // gallery photos with only the text the builder filled in ("<homestay>, <place>: photo 2")
 }
 
 function parseJson<T>(raw: string | undefined, fallback: T): T {
@@ -94,6 +95,7 @@ function pageText(blocks: CanvasBlock[]): PageText {
   let photos = 0
   let galleryPhotos = 0
   let describedPhotos = 0
+  let autoPhotos = 0
   const add =(list: string[], ...values: (string | undefined)[]) =>
     values.forEach(v => { if (v?.trim()) list.push(v.trim()) })
   const joined = (...values: (string | undefined)[]) => values.filter(v => v?.trim()).join('. ')
@@ -155,7 +157,11 @@ function pageText(blocks: CanvasBlock[]): PageText {
         const keys  = (order.length ? order : Object.keys(img).filter(k => k.startsWith('gallery-'))).filter(k => isPhoto(img[k]))
         photos          += keys.length
         galleryPhotos   += keys.length
-        describedPhotos += keys.filter(k => txt[`${k}-desc`]?.trim()).length
+        // A filled-in description is marked "-desc-auto" until someone types in its box: it is not counted as written
+        const withText = keys.filter(k => txt[`${k}-desc`]?.trim())
+        const auto     = withText.filter(k => txt[`${k}-desc-auto`] === 'true').length
+        autoPhotos      += auto
+        describedPhotos += withText.length - auto
         break
       }
       case 'map':
@@ -176,7 +182,7 @@ function pageText(blocks: CanvasBlock[]): PageText {
     }
   }
 
-  return { headings, paragraphs, photos, galleryPhotos, describedPhotos }
+  return { headings, paragraphs, photos, galleryPhotos, describedPhotos, autoPhotos }
 }
 
 /* ─── Matching words ─────────────────────────────────────── */
@@ -210,7 +216,7 @@ const SCORE: Record<CheckStatus, number> = { good: 1, ok: 0.5, bad: 0 }
 
 export function analyzeSeo({ keyword, title, description, slug, blocks }: SeoInput): SeoAnalysis {
   const kw = normalize(keyword)
-  const { headings, paragraphs, photos, galleryPhotos, describedPhotos } = pageText(blocks)
+  const { headings, paragraphs, photos, galleryPhotos, describedPhotos, autoPhotos } = pageText(blocks)
   const allText = [...headings, ...paragraphs].join('\n')
   const words   = wordCount(allText)
   const uses    = countPhrase(allText, kw)
@@ -324,12 +330,15 @@ export function analyzeSeo({ keyword, title, description, slug, blocks }: SeoInp
     },
     {
       id: 'photo-descriptions', label: 'Photo descriptions', weight: 3,
-      status: galleryPhotos > 0 && describedPhotos === galleryPhotos ? 'good' : describedPhotos > 0 ? 'ok' : 'bad',
+      // Green only when every photo has a description someone wrote; the filled-in text alone keeps it orange
+      status: galleryPhotos > 0 && describedPhotos === galleryPhotos ? 'good' : describedPhotos + autoPhotos > 0 ? 'ok' : 'bad',
       detail: galleryPhotos === 0
         ? 'No gallery photos yet.'
-        : `${describedPhotos} of ${galleryPhotos} gallery ${galleryPhotos === 1 ? 'photo' : 'photos'} described. ` + (describedPhotos === galleryPhotos
-          ? 'Google Images can tell what each one shows.'
-          : 'Write what each photo shows in the box under it, e.g. "Sunset from the verandah": Google Images reads it.'),
+        : describedPhotos === galleryPhotos
+          ? `${describedPhotos} of ${galleryPhotos} gallery ${galleryPhotos === 1 ? 'photo' : 'photos'} described. Google Images can tell what each one shows.`
+          : `${describedPhotos} of ${galleryPhotos} gallery ${galleryPhotos === 1 ? 'photo' : 'photos'} described by you` +
+            (autoPhotos > 0 ? `; ${autoPhotos} still ${autoPhotos === 1 ? 'has' : 'have'} the filled-in text (shown in grey)` : '') +
+            '. Write what each photo shows in the box under it, e.g. "Sunset from the verandah": Google Images reads it.',
     },
   ]
 

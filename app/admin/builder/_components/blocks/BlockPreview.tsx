@@ -986,17 +986,21 @@ function GalleryPreview({ id }: { id: string }) {
                 )}
               </div>
 
-              {/* What the photo shows: the page's description of it for Google Images and screen readers */}
-              {!previewMode && (
+              {/* What the photo shows: the page's description of it for Google Images and screen readers.
+                  The text the builder filled in is grey and italic until someone types in the box. */}
+              {!previewMode && (() => {
+                const filledIn = getText(id, `${item.key}-desc-auto`, '') === 'true'
+                return (
                 <input
                   value={getText(id, `${item.key}-desc`, '')}
                   onChange={e => { updateText(id, `${item.key}-desc`, e.target.value || null); updateText(id, `${item.key}-desc-auto`, null) }}
                   maxLength={120}
                   placeholder="Describe this photo"
-                  title={'What the photo shows, e.g. "Sunset from the verandah". Google Images and screen readers use it.'}
-                  className="w-full text-[11px] px-2 py-1.5 bg-stone-50 border-t border-stone-100 text-stone-700 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-inset focus:ring-brand-300"
+                  title={(filledIn ? 'Filled in for you: replace it with what the photo shows. ' : '') + 'What the photo shows, e.g. "Sunset from the verandah". Google Images and screen readers use it.'}
+                  className={`w-full text-[11px] px-2 py-1.5 bg-stone-50 border-t border-stone-100 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-inset focus:ring-brand-300 ${filledIn ? 'italic text-stone-400' : 'text-stone-700'}`}
                 />
-              )}
+                )
+              })()}
             </SortableItem>
           )
         })}
