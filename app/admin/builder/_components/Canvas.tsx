@@ -131,8 +131,6 @@ export default function Canvas({
 
             {/* Highlights row */}
             <div className="flex flex-wrap gap-1.5 items-center">
-              <span className="text-[11px] font-semibold bg-brand-100 text-brand-700 px-2.5 py-1 rounded-full">✓ Verified Host</span>
-
               {pageHighlights.map((tag, i) => (
                 <span key={i} className="group/tag relative flex items-center gap-1 text-[11px] text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full">
                   {tag}
