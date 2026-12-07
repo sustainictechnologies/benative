@@ -24,6 +24,7 @@ const ORGANIZATION = {
   '@id': `${SITE_URL}/#organization`,
   name: SITE_NAME,
   url: SITE_URL,
+  logo: `${SITE_URL}/apple-icon.png`,   // the BeNative mark (app/apple-icon.png, 180×180; Google needs 112×112 or more)
   slogan: 'Travel Beyond the Guidebook',
   email: 'support.benative@gmail.com',
   sameAs: ['https://www.instagram.com/benative.in'],
