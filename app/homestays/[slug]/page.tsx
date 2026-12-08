@@ -100,9 +100,10 @@ export default async function HomestayPage({ params }: Props) {
 
   // The views count is fetched alongside the homestay. Robots are not counted (supabase/homestay_view_count.sql);
   // until that file has been run, the count is left out.
-  const [homestay, { data: views }] = await Promise.all([
+  const [homestay, { data: views }, seo] = await Promise.all([
     getHomestay(params.slug),
     supabase.rpc('homestay_view_count', { p_slug: params.slug }),
+    getSeo(params.slug),
   ])
 
   if (!homestay || homestay.latitude === 0) notFound()
@@ -195,7 +196,8 @@ export default async function HomestayPage({ params }: Props) {
     '@id': `${SITE_URL}/homestays/${homestay.slug}#stay`,
     name: homestay.title,
     url: `${SITE_URL}/homestays/${homestay.slug}`,
-    description: pageDescription(homestay),
+    // The SEO panel's description when one is set, like the page's own description (generateMetadata)
+    description: seo?.seo_description?.trim() || pageDescription(homestay),
     ...(photos.length ? { image: photos } : {}),
     address: {
       '@type': 'PostalAddress',
