@@ -58,7 +58,6 @@ export function newHomestayBlocks(): CanvasBlock[] {
       'fd-1-name':            '[Dish 1]',
       'fd-2-name':            '[Dish 2]',
       'fd-3-name':            '[Dish 3]',
-      'food-highlights-meta': '[]',
     }),
     block('video', {}),
     block('how-to-reach', {

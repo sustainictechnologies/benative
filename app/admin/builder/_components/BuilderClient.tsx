@@ -252,15 +252,6 @@ export default function BuilderClient() {
                 const fid = foodIds[i]
                 if (item.name) texts[`${fid}-name`] = item.name
               })
-              const highlights = (d.highlights ?? []) as Array<{ id?: string; icon?: string; label?: string; sublabel?: string }>
-              const hids = highlights.map((h, i) => h.id ?? `fh-${i}`)
-              if (hids.length) texts['food-highlights-meta'] = JSON.stringify(hids)
-              highlights.forEach((h, i) => {
-                const hid = hids[i]
-                if (h.icon)     texts[`${hid}-icon`]     = h.icon
-                if (h.label)    texts[`${hid}-label`]    = h.label
-                if (h.sublabel) texts[`${hid}-sublabel`] = h.sublabel
-              })
               break
             }
             case 'rooms': {

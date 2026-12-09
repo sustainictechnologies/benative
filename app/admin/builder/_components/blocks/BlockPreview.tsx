@@ -4,8 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import type { CanvasBlock } from '../BuilderTypes'
 import { FaInstagram, FaFacebookF, FaYoutube } from 'react-icons/fa'
-import { ShieldCheck, MapPin, Ban, ScrollText, Globe, Globe2, X, Plus, LayoutGrid, Info, Type, Image as ImageIcon, List, Navigation, Fish, Utensils, Sun, Heart, Leaf, Home, Sprout, Coffee, Wheat, Disc2, Salad, BedDouble, Users, Beef, Drumstick, Egg, ChefHat, Flame, Apple, Soup, Pizza, Sandwich, Carrot, Cherry, Cookie } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { ShieldCheck, MapPin, Ban, ScrollText, Globe, Globe2, X, Plus, LayoutGrid, Info, Type, Image as ImageIcon, List, Navigation, BedDouble, Users } from 'lucide-react'
 import EditableImage from '../EditableImage'
 import EditableText from '../EditableText'
 import ActivityLogBlock from './ActivityLogBlock'
@@ -1208,134 +1207,11 @@ function TagsPreview() {
 
 /* ─── 10. FOOD SECTION ───────────────────────────────────── */
 
-const FOOD_ICON_MAP: Record<string, { Icon: LucideIcon; bg: string; color: string; tagBg: string; tagText: string; tagBorder: string }> = {
-  fish:      { Icon: Fish,      bg: 'bg-teal-50',    color: 'text-teal-500',    tagBg: '#f0fdfa', tagText: '#0d9488', tagBorder: '#99f6e4' },
-  disc2:     { Icon: Disc2,     bg: 'bg-orange-50',  color: 'text-orange-500',  tagBg: '#fff7ed', tagText: '#ea580c', tagBorder: '#fed7aa' },
-  utensils:  { Icon: Utensils,  bg: 'bg-orange-50',  color: 'text-orange-500',  tagBg: '#fff7ed', tagText: '#ea580c', tagBorder: '#fed7aa' },
-  sun:       { Icon: Sun,       bg: 'bg-yellow-50',  color: 'text-yellow-500',  tagBg: '#fefce8', tagText: '#a16207', tagBorder: '#fef08a' },
-  heart:     { Icon: Heart,     bg: 'bg-pink-50',    color: 'text-pink-400',    tagBg: '#fdf2f8', tagText: '#db2777', tagBorder: '#fbcfe8' },
-  leaf:      { Icon: Leaf,      bg: 'bg-green-50',   color: 'text-green-600',   tagBg: '#f0fdf4', tagText: '#16a34a', tagBorder: '#bbf7d0' },
-  home:      { Icon: Home,      bg: 'bg-green-50',   color: 'text-green-600',   tagBg: '#f0fdf4', tagText: '#16a34a', tagBorder: '#bbf7d0' },
-  sprout:    { Icon: Sprout,    bg: 'bg-emerald-50', color: 'text-emerald-600', tagBg: '#ecfdf5', tagText: '#059669', tagBorder: '#a7f3d0' },
-  coffee:    { Icon: Coffee,    bg: 'bg-amber-50',   color: 'text-amber-500',   tagBg: '#fffbeb', tagText: '#d97706', tagBorder: '#fde68a' },
-  wheat:     { Icon: Wheat,     bg: 'bg-yellow-50',  color: 'text-yellow-600',  tagBg: '#fefce8', tagText: '#a16207', tagBorder: '#fef08a' },
-  salad:     { Icon: Salad,     bg: 'bg-green-50',   color: 'text-green-600',   tagBg: '#f0fdf4', tagText: '#16a34a', tagBorder: '#bbf7d0' },
-  beef:      { Icon: Beef,      bg: 'bg-red-50',     color: 'text-red-500',     tagBg: '#fef2f2', tagText: '#dc2626', tagBorder: '#fecaca' },
-  drumstick: { Icon: Drumstick, bg: 'bg-amber-50',   color: 'text-amber-600',   tagBg: '#fffbeb', tagText: '#d97706', tagBorder: '#fde68a' },
-  egg:       { Icon: Egg,       bg: 'bg-yellow-50',  color: 'text-yellow-600',  tagBg: '#fefce8', tagText: '#a16207', tagBorder: '#fef08a' },
-  chefhat:   { Icon: ChefHat,   bg: 'bg-green-50',   color: 'text-green-700',   tagBg: '#f0fdf4', tagText: '#15803d', tagBorder: '#bbf7d0' },
-  flame:     { Icon: Flame,     bg: 'bg-orange-50',  color: 'text-orange-600',  tagBg: '#fff7ed', tagText: '#ea580c', tagBorder: '#fed7aa' },
-  apple:     { Icon: Apple,     bg: 'bg-red-50',     color: 'text-red-400',     tagBg: '#fef2f2', tagText: '#f87171', tagBorder: '#fecaca' },
-  soup:      { Icon: Soup,      bg: 'bg-orange-50',  color: 'text-orange-500',  tagBg: '#fff7ed', tagText: '#ea580c', tagBorder: '#fed7aa' },
-  pizza:     { Icon: Pizza,     bg: 'bg-yellow-50',  color: 'text-yellow-600',  tagBg: '#fefce8', tagText: '#a16207', tagBorder: '#fef08a' },
-  sandwich:  { Icon: Sandwich,  bg: 'bg-amber-50',   color: 'text-amber-600',   tagBg: '#fffbeb', tagText: '#d97706', tagBorder: '#fde68a' },
-  carrot:    { Icon: Carrot,    bg: 'bg-orange-50',  color: 'text-orange-500',  tagBg: '#fff7ed', tagText: '#ea580c', tagBorder: '#fed7aa' },
-  cherry:    { Icon: Cherry,    bg: 'bg-pink-50',    color: 'text-pink-500',    tagBg: '#fdf2f8', tagText: '#ec4899', tagBorder: '#fbcfe8' },
-  cookie:    { Icon: Cookie,    bg: 'bg-amber-50',   color: 'text-amber-600',   tagBg: '#fffbeb', tagText: '#d97706', tagBorder: '#fde68a' },
-}
-
-function FoodItemIcon({ value }: { value: string }) {
-  const mapped = FOOD_ICON_MAP[value?.toLowerCase()?.trim() ?? '']
-  if (mapped) {
-    const { Icon, bg, color } = mapped
-    return (
-      <div className={`w-16 h-16 rounded-2xl ${bg} flex items-center justify-center shrink-0`}>
-        <Icon size={28} strokeWidth={1.5} className={color} />
-      </div>
-    )
-  }
-  return (
-    <div className="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">
-      <span className="text-3xl leading-none">{value || '🍽️'}</span>
-    </div>
-  )
-}
-
-function HighlightIcon({ value }: { value: string }) {
-  const mapped = FOOD_ICON_MAP[value?.toLowerCase()?.trim() ?? '']
-  if (mapped) {
-    const { Icon } = mapped
-    return <Icon strokeWidth={1.5} className="text-green-600 w-5 h-5 sm:w-8 sm:h-8" />
-  }
-  return <span className="text-xl sm:text-3xl leading-none">{value || '🌿'}</span>
-}
-
-function FoodIconPicker({ blockId, textKey, defaultValue, forHighlight = false }: {
-  blockId: string
-  textKey: string
-  defaultValue: string
-  forHighlight?: boolean
-}) {
-  const { getText, updateText, previewMode } = useBuilder()
-  const [pickerPos, setPickerPos] = useState<{ top: number; left: number } | null>(null)
-  const btnRef = React.useRef<HTMLButtonElement>(null)
-  const value = getText(blockId, textKey, defaultValue).toLowerCase().trim()
-
-  const openPicker = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (pickerPos) { setPickerPos(null); return }
-    const rect = btnRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const pickerW = 224
-    const left = rect.left + pickerW > window.innerWidth ? window.innerWidth - pickerW - 8 : rect.left
-    setPickerPos({ top: rect.top, left })
-  }
-
-  if (previewMode) {
-    return forHighlight ? <HighlightIcon value={value} /> : <FoodItemIcon value={value} />
-  }
-
-  return (
-    <div className="shrink-0">
-      <button
-        ref={btnRef}
-        onClick={openPicker}
-        className="relative group/iconpick block cursor-pointer"
-        title="Click to change icon"
-      >
-        {forHighlight ? <HighlightIcon value={value} /> : <FoodItemIcon value={value} />}
-        <div className="absolute inset-0 rounded-2xl bg-black/0 group-hover/iconpick:bg-black/10 transition-colors pointer-events-none" />
-        <span className="absolute -bottom-1 -right-1 bg-green-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] shadow pointer-events-none">✎</span>
-      </button>
-      {pickerPos && (
-        <>
-          <div className="fixed inset-0 z-[9998]" onClick={() => setPickerPos(null)} />
-          <div
-            className="fixed z-[9999] bg-white rounded-xl shadow-xl border border-stone-200 p-2.5 w-56"
-            style={{ top: pickerPos.top, left: pickerPos.left, transform: 'translateY(-100%) translateY(-8px)' }}
-          >
-            <p className="text-[9px] font-bold uppercase tracking-widest text-stone-400 px-0.5 pb-2">Choose Icon</p>
-            <div className="grid grid-cols-6 gap-1 max-h-44 overflow-y-auto pr-0.5">
-              {Object.entries(FOOD_ICON_MAP).map(([key, meta]) => (
-                <button
-                  key={key}
-                  onClick={() => { updateText(blockId, textKey, key); setPickerPos(null) }}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:scale-110 ${meta.bg} ${value === key ? 'ring-2 ring-offset-1 ring-green-500' : ''}`}
-                  title={key}
-                >
-                  <meta.Icon size={16} strokeWidth={1.5} className={meta.color} />
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
 const DEFAULT_FOOD_DISHES = [
   'Malvani Fish Curry', 'Malvani Thali', 'Kombdi Vade',
   'Prawns Masala', 'Chicken Sukka', 'Vegetable Bhaji',
   'Sol Kadi', 'Konkani Dal', 'Tandalachi Bhakri',
   'Sweet Sheera', 'Fresh Seasonal Fruits',
-]
-
-const DEFAULT_FOOD_HIGHLIGHTS = [
-  { icon: 'leaf',   label: 'Homemade',    sublabel: 'Cooked with love'      },
-  { icon: 'sprout', label: 'Local',       sublabel: 'Sourced locally'       },
-  { icon: 'fish',   label: 'Seafood',     sublabel: 'Daily market catch'    },
-  { icon: 'wheat',  label: 'Vegetarian',  sublabel: 'On request'  },
 ]
 
 function FoodPreview({ id }: { id: string }) {
@@ -1345,12 +1221,8 @@ function FoodPreview({ id }: { id: string }) {
   const getIds = (): string[] => {
     try { return JSON.parse(getText(id, 'food-meta', '[]')) } catch { return [] }
   }
-  const getHighlightIds = (): string[] => {
-    try { return JSON.parse(getText(id, 'food-highlights-meta', '[]')) } catch { return [] }
-  }
 
-  const saveIds          = (next: string[]) => updateText(id, 'food-meta',            JSON.stringify(next))
-  const saveHighlightIds = (next: string[]) => updateText(id, 'food-highlights-meta', JSON.stringify(next))
+  const saveIds = (next: string[]) => updateText(id, 'food-meta', JSON.stringify(next))
 
   useEffect(() => {
     if (!getText(id, 'food-label', ''))         updateText(id, 'food-label',        '🍴 FOOD & DINING')
@@ -1363,20 +1235,10 @@ function FoodPreview({ id }: { id: string }) {
       saveIds(ids)
       ids.forEach((fid, i) => updateText(id, `${fid}-name`, DEFAULT_FOOD_DISHES[i]))
     }
-    if (!getText(id, 'food-highlights-meta', '')) {
-      const hids = DEFAULT_FOOD_HIGHLIGHTS.map((_, i) => `fh-${Date.now() + 100 + i}`)
-      saveHighlightIds(hids)
-      hids.forEach((hid, i) => {
-        updateText(id, `${hid}-icon`,     DEFAULT_FOOD_HIGHLIGHTS[i].icon)
-        updateText(id, `${hid}-label`,    DEFAULT_FOOD_HIGHLIGHTS[i].label)
-        updateText(id, `${hid}-sublabel`, DEFAULT_FOOD_HIGHLIGHTS[i].sublabel)
-      })
-    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
-  const ids  = getIds()
-  const hids = getHighlightIds()
+  const ids = getIds()
 
   const addDish    = () => saveIds([...ids, `fd-${Date.now()}`])
   const removeDish = (fid: string) => {
@@ -1465,35 +1327,6 @@ function FoodPreview({ id }: { id: string }) {
           </SortableArea>
         </div>
       </div>
-
-      {/* Highlights strip; the highlights can be dragged into another order */}
-      {hids.length > 0 && (
-        <SortableArea ids={hids} layout="grid" onMove={(from, to) => saveHighlightIds(arrayMove(hids, from, to))}>
-        <div className="border-t border-stone-100 bg-stone-50 grid grid-cols-4 divide-x divide-stone-100">
-          {hids.map(hid => (
-            <SortableItem
-              key={hid} id={hid} disabled={previewMode}
-              className="flex flex-col items-center gap-0.5 py-4 px-2 text-center"
-              handleClassName="top-1 left-1 w-5 h-5"
-            >
-              <FoodIconPicker blockId={id} textKey={`${hid}-icon`} defaultValue="leaf" forHighlight />
-              <EditableText
-                blockId={id} textKey={`${hid}-label`}
-                defaultValue="Label"
-                className="hidden sm:block text-sm font-bold text-green-700 mt-1"
-                as="p"
-              />
-              <EditableText
-                blockId={id} textKey={`${hid}-sublabel`}
-                defaultValue="Sublabel"
-                className="hidden sm:block text-xs text-stone-400"
-                as="p"
-              />
-            </SortableItem>
-          ))}
-        </div>
-        </SortableArea>
-      )}
     </div>
   )
 }

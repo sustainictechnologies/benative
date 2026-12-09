@@ -112,8 +112,6 @@ export function toContentData(block: CanvasBlock): Record<string, unknown> {
     case 'food': {
       let ids: string[] = []
       try { ids = JSON.parse(txt['food-meta'] ?? '[]') } catch {}
-      let highlightIds: string[] = []
-      try { highlightIds = JSON.parse(txt['food-highlights-meta'] ?? '[]') } catch {}
       return {
         label:         txt['food-label']         ?? '',
         title:         txt['food-title']         ?? '',
@@ -122,12 +120,6 @@ export function toContentData(block: CanvasBlock): Record<string, unknown> {
         items: ids.map(fid => ({
           id:   fid,
           name: txt[`${fid}-name`] ?? '',
-        })),
-        highlights: highlightIds.map(hid => ({
-          id:       hid,
-          icon:     txt[`${hid}-icon`]     ?? '🌿',
-          label:    txt[`${hid}-label`]    ?? '',
-          sublabel: txt[`${hid}-sublabel`] ?? '',
         })),
       }
     }

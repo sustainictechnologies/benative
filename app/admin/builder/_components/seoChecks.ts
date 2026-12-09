@@ -139,9 +139,6 @@ function pageText(blocks: CanvasBlock[]): PageText {
         add(headings, txt['food-title'])
         add(paragraphs, txt['food-desc'])
         add(paragraphs, strings(parseJson(txt['food-meta'], [])).map(id => txt[`${id}-name`]).filter(Boolean).join(', '))
-        for (const id of strings(parseJson(txt['food-highlights-meta'], []))) {
-          add(paragraphs, joined(txt[`${id}-label`], txt[`${id}-sublabel`]))
-        }
         break
       case 'rooms':
         add(headings, txt['rooms-title'])

@@ -204,14 +204,12 @@ export function draftFromAnswers(answers: HostAnswer[]): HostFormDraft {
 
   // Food: hidden when the host serves none
   const dishes = text('dishes').split(/\n|,|;|\s+(?:and|&)\s+/i).map(s => s.replace(/^[\s\d.)•*-]+/, '').trim()).filter(Boolean).slice(0, 12)
+  // A pure-veg answer opens the food description, so guests see it
+  const pureVeg = /^pure veg/.test(plain(text('pureVeg')))
   fill('food', {
-    'food-desc': text('foodKinds'),
+    'food-desc': [pureVeg ? 'Pure veg: all meals are vegetarian.' : '', text('foodKinds').trim()].filter(Boolean).join('\n'),
     ...(dishes.length ? { 'food-meta': JSON.stringify(dishes.map((_, i) => `fd-${i + 1}`)) } : {}),
     ...Object.fromEntries(dishes.map((dish, i) => [`fd-${i + 1}-name`, dish])),
-    ...(/^pure veg/.test(plain(text('pureVeg'))) ? {
-      'food-highlights-meta': JSON.stringify(['fh-pure-veg']),
-      'fh-pure-veg-icon': 'leaf', 'fh-pure-veg-label': 'Pure Veg', 'fh-pure-veg-sublabel': 'All meals are vegetarian',
-    } : {}),
   })
   if (plain(text('foodServed')) === 'no') blocks.filter(b => b.type === 'food').forEach(b => { b.hidden = true })
 
