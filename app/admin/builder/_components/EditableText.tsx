@@ -1,10 +1,19 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { Pencil } from 'lucide-react'
 import { useBuilder } from './BuilderContext'
 
 const STYLE_SUFFIXES = ['-font', '-size', '-color', '-bold', '-italic', '-align']
+
+// Which character of the shown text a click landed on, or null when it landed beside the text
+function clickedOffset(e: React.MouseEvent): number | null {
+  const pos   = document.caretPositionFromPoint?.(e.clientX, e.clientY)
+  const range = pos ? null : document.caretRangeFromPoint?.(e.clientX, e.clientY)
+  const node   = pos ? pos.offsetNode : range?.startContainer
+  const offset = pos ? pos.offset     : range?.startOffset
+  return node?.nodeType === Node.TEXT_NODE && node.parentNode === e.currentTarget && offset != null ? offset : null
+}
 
 interface Props {
   blockId: string
@@ -28,15 +37,31 @@ export default function EditableText({
 
   const [editing, setEditing] = useState(false)
   const [draft, setDraft]     = useState(value)
-  const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
+  const inputRef  = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
+  const clickedAt = useRef<number | null>(null)   // the character of the text that was clicked
 
   useEffect(() => { if (!editing) setDraft(value) }, [value, editing])
   useEffect(() => {
-    if (editing) {
-      inputRef.current?.focus()
-      inputRef.current?.select()
+    const el = inputRef.current
+    if (!editing || !el) return
+    el.focus({ preventScroll: true })
+    // Text nobody has written yet (the sample, or a "[placeholder]") is selected, ready to be typed over;
+    // otherwise the cursor goes where the text was clicked (or to its end), with nothing selected
+    if (value === defaultValue || /^\[[^\]]*\]$/.test(value.trim())) el.select()
+    else {
+      const at = Math.min(clickedAt.current ?? el.value.length, el.value.length)
+      el.setSelectionRange(at, at)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing])
+
+  // The box for a longer text is as tall as the text, so every word can be seen while editing
+  useLayoutEffect(() => {
+    const el = inputRef.current
+    if (!editing || !multiline || !el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`   // the text plus the box's underline
+  }, [editing, multiline, draft])
 
   // Read element-specific styles stored as text keys
   const font    = getText(blockId, `${textKey}-font`,   '')
@@ -68,6 +93,7 @@ export default function EditableText({
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation()
+    clickedAt.current = clickedOffset(e)
     setEditing(true)
     setSelectedElement({ type: 'text', blockId, textKey })
   }

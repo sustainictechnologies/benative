@@ -839,6 +839,32 @@ const GALLERY_PLACEHOLDER = 'https://images.unsplash.com/photo-1470770841072-f97
 
 const GALLERY_VISIBLE_LIMIT = 6
 
+// The description box under a gallery photo: one line, and the whole description while it is being typed.
+// A description is one line of text, so Enter adds no new line and a pasted line break becomes a space.
+function PhotoDescriptionBox({ value, onChange, title, className }: {
+  value: string; onChange: (v: string) => void; title: string; className: string
+}) {
+  const ref = React.useRef<HTMLTextAreaElement>(null)
+  const [typing, setTyping] = useState(false)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    if (typing) el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
+    else el.scrollLeft = 0
+  }, [typing, value])
+  return (
+    <textarea
+      ref={ref} rows={1} value={value} maxLength={120} placeholder="Describe this photo" title={title}
+      onChange={e => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+      onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }}
+      onFocus={() => setTyping(true)}
+      onBlur={() => setTyping(false)}
+      className={`block resize-none overflow-hidden ${typing ? 'whitespace-pre-wrap' : 'whitespace-pre'} ${className}`}
+    />
+  )
+}
+
 function GalleryPreview({ id }: { id: string }) {
   const { getText, updateText, getImage, updateImage, previewMode, photoDescriptionBase } = useBuilder()
   const theme = useBlockTheme(id)
@@ -990,11 +1016,9 @@ function GalleryPreview({ id }: { id: string }) {
               {!previewMode && (() => {
                 const filledIn = getText(id, `${item.key}-desc-auto`, '') === 'true'
                 return (
-                <input
+                <PhotoDescriptionBox
                   value={getText(id, `${item.key}-desc`, '')}
-                  onChange={e => { updateText(id, `${item.key}-desc`, e.target.value || null); updateText(id, `${item.key}-desc-auto`, null) }}
-                  maxLength={120}
-                  placeholder="Describe this photo"
+                  onChange={v => { updateText(id, `${item.key}-desc`, v || null); updateText(id, `${item.key}-desc-auto`, null) }}
                   title={(filledIn ? 'Filled in for you: replace it with what the photo shows. ' : '') + 'What the photo shows, e.g. "Sunset from the verandah". Google Images and screen readers use it.'}
                   className={`w-full text-[11px] px-2 py-1.5 bg-stone-50 border-t border-stone-100 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-inset focus:ring-brand-300 ${filledIn ? 'italic text-stone-400' : 'text-stone-700'}`}
                 />
