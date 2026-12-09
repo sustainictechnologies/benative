@@ -168,6 +168,7 @@ export default function BuilderClient() {
               if (d.instagram)    { texts['contact-instagram']    = d.instagram;    texts['contact-instagram-show']    = d.instagram_show    === false ? 'false' : 'true' }
               if (d.facebook)     { texts['contact-facebook']     = d.facebook;     texts['contact-facebook-show']     = d.facebook_show     === false ? 'false' : 'true' }
               if (d.youtube)      { texts['contact-youtube']      = d.youtube;      texts['contact-youtube-show']      = d.youtube_show      === false ? 'false' : 'true' }
+              if (d.maps_link)    { texts['contact-maps-link']    = d.maps_link;    texts['contact-maps-link-show']    = d.maps_link_show    === false ? 'false' : 'true' }
               break
             case 'host-story':
               if (d.host_image_url)         images['host-photo']  = d.host_image_url
