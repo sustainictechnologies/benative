@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { X, Link2, Upload, ImageIcon, CheckCircle2, Loader2, ChevronLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { shrinkPhoto } from '@/lib/shrinkPhoto'
 
 export interface CropState {
   shape: 'circle' | 'rounded' | 'square'
@@ -101,9 +102,10 @@ export default function ImagePickerModal({
     setUploading(true); setUploadErr('')
     try {
       const supabase = createClient()
-      const ext  = fileObj.name.split('.').pop()
+      const photo = await shrinkPhoto(fileObj)
+      const ext  = photo.name.split('.').pop()
       const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
-      const { error } = await supabase.storage.from('homestay-images').upload(path, fileObj, { upsert: false })
+      const { error } = await supabase.storage.from('homestay-images').upload(path, photo, { upsert: false })
       if (error) { setUploadErr(error.message); return }
       const { data: { publicUrl } } = supabase.storage.from('homestay-images').getPublicUrl(path)
       if (withCrop) { setPickedUrl(publicUrl); setStep('crop') }
