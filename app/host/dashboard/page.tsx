@@ -47,7 +47,8 @@ export default async function HostDashboardPage() {
     )
   }
 
-  const { data: reviews } = await supabase
+  // With the private key, as on the homestay page, so the host sees each reviewer's name
+  const { data: reviews } = await createAdminClient()
     .from('reviews')
     .select('id, rating, comment, created_at, host_reply, host_reply_at, profiles ( full_name )')
     .eq('homestay_id', homestay.id)

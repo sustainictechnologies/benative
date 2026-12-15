@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import ReviewList from './ReviewList'
 import ReviewForm from './ReviewForm'
 import type { ReviewWithProfile } from '@/types/blocks.types'
@@ -12,9 +13,11 @@ interface Props {
 export default async function ReviewSection({ homestayId, slug }: Props) {
   const supabase = createClient()
 
+  // Reviews are read on the server with the private key: visitors can't read other people's profiles,
+  // and reviews show the reviewer's name (privacy policy). Only the name is read from the profile.
   const [{ data: { user } }, { data: reviews }] = await Promise.all([
     supabase.auth.getUser(),
-    supabase
+    createAdminClient()
       .from('reviews')
       .select('id, rating, comment, created_at, host_reply, host_reply_at, profiles ( full_name )')
       .eq('homestay_id', homestayId)

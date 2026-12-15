@@ -26,11 +26,11 @@ export default function ReviewList({ reviews }: Props) {
         <div key={r.id} className="border-b border-stone-100 pb-5 last:border-0 last:pb-0">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold text-stone-600 shrink-0">
-              {r.profiles?.full_name?.charAt(0).toUpperCase() ?? '?'}
+              {r.profiles?.full_name?.charAt(0).toUpperCase() || '?'}
             </div>
             <div>
               <p className="text-sm font-medium text-stone-900">
-                {r.profiles?.full_name ?? 'Traveler'}
+                {r.profiles?.full_name || 'Traveler'}
               </p>
               <p className="text-xs text-stone-400">
                 {new Date(r.created_at).toLocaleDateString('en-IN', {

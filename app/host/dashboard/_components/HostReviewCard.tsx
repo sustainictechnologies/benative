@@ -71,11 +71,11 @@ export default function HostReviewCard({ review, homestaySlug }: Props) {
         {/* Reviewer row */}
         <div className="flex items-start gap-3">
           <div className="w-8 h-8 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold text-stone-600 shrink-0">
-            {review.reviewerName?.charAt(0).toUpperCase() ?? '?'}
+            {review.reviewerName?.charAt(0).toUpperCase() || '?'}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-semibold text-stone-900">{review.reviewerName ?? 'Traveler'}</p>
+              <p className="text-sm font-semibold text-stone-900">{review.reviewerName || 'Traveler'}</p>
               <StarRating rating={review.rating} />
               <span className="text-xs text-stone-400">
                 {new Date(review.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
