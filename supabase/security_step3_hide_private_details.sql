@@ -18,7 +18,7 @@ begin;
 revoke select on public.homestays from anon;
 grant select (
   id, title, slug, location_district, village_name, host_name, calling_window,
-  languages_spoken, youtube_video_id, latitude, longitude, geom, is_verified,
+  languages_spoken, youtube_video_id, latitude, longitude, is_verified,
   created_at, cover_image_url, updated_at, show_on_homepage, total_rooms,
   max_guests, sub_categories
 ) on public.homestays to anon;

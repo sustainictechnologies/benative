@@ -1,10 +1,8 @@
 -- ============================================================
 -- JALAD Homestays · Supabase Schema
 -- Run this in the Supabase SQL Editor (Dashboard → SQL Editor → New query)
--- Enable PostGIS FIRST in Dashboard → Database → Extensions
+-- No PostGIS: the maps use latitude and longitude (removed by security_remove_postgis.sql)
 -- ============================================================
-
-CREATE EXTENSION IF NOT EXISTS postgis;
 
 -- 1. Profiles (linked to Supabase Auth users)
 CREATE TABLE public.profiles (
@@ -56,7 +54,6 @@ CREATE TABLE public.homestays (
   youtube_video_id  TEXT,
   latitude          DOUBLE PRECISION NOT NULL,
   longitude         DOUBLE PRECISION NOT NULL,
-  geom              GEOMETRY(Point, 4326),
   is_verified       BOOLEAN DEFAULT false,
   created_at        TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()) NOT NULL
 );
@@ -89,22 +86,8 @@ CREATE TABLE public.reviews (
 );
 
 -- ── Indexes ──────────────────────────────────────────────────
-CREATE INDEX homestays_geo_idx     ON public.homestays USING GIST(geom);
 CREATE INDEX idx_blocks_sort       ON public.homestay_blocks(homestay_id, sort_order);
 CREATE INDEX idx_reviews_homestay  ON public.reviews(homestay_id);
-
--- ── Auto-update geometry from lat/lon ────────────────────────
-CREATE OR REPLACE FUNCTION update_homestay_geom()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.geom := ST_SetSRID(ST_MakePoint(NEW.longitude, NEW.latitude), 4326);
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trigger_update_homestay_geom
-  BEFORE INSERT OR UPDATE ON public.homestays
-  FOR EACH ROW EXECUTE FUNCTION update_homestay_geom();
 
 -- ── Row Level Security ────────────────────────────────────────
 ALTER TABLE public.profiles         ENABLE ROW LEVEL SECURITY;
