@@ -12,17 +12,23 @@ interface Props {
 
 export default async function ReviewSection({ homestayId, slug }: Props) {
   const supabase = createClient()
+  const admin = createAdminClient()
 
   // Reviews are read on the server with the private key: visitors can't read other people's profiles,
   // and reviews show the reviewer's name (privacy policy). Only the name is read from the profile.
-  const [{ data: { user } }, { data: reviews }] = await Promise.all([
+  const [{ data: { user } }, { data: reviews }, { data: homestay }] = await Promise.all([
     supabase.auth.getUser(),
-    createAdminClient()
+    admin
       .from('reviews')
       .select('id, rating, comment, created_at, host_reply, host_reply_at, profiles ( full_name )')
       .eq('homestay_id', homestayId)
       .order('created_at', { ascending: false }),
+    admin.from('homestays').select('host_user_id').eq('id', homestayId).maybeSingle(),
   ])
+
+  // The homestay's own host (linked in Admin → Homestays) replies to reviews instead of writing one.
+  // Only this yes/no reaches the page, never the linked account.
+  const isHost = !!user && homestay?.host_user_id === user.id
 
   const reviewList: ReviewWithProfile[] = (reviews ?? []) as any
 
@@ -48,14 +54,20 @@ export default async function ReviewSection({ homestayId, slug }: Props) {
         )}
       </div>
 
-      <ReviewForm homestayId={homestayId} slug={slug} user={user} />
+      {isHost ? (
+        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-5 text-sm text-brand-800">
+          You&apos;re the host of this homestay, so you can&apos;t review it. Use the Reply button under a guest&apos;s review to answer them.
+        </div>
+      ) : (
+        <ReviewForm homestayId={homestayId} slug={slug} user={user} />
+      )}
 
       {reviewList.length === 0 ? (
         <p className="text-sm text-stone-400 italic">
-          No reviews yet. Be the first to share your experience.
+          {isHost ? 'No reviews yet. When guests review your homestay, you can reply here.' : 'No reviews yet. Be the first to share your experience.'}
         </p>
       ) : (
-        <ReviewList reviews={reviewList} />
+        <ReviewList reviews={reviewList} hostSlug={isHost ? slug : undefined} />
       )}
     </section>
   )

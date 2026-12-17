@@ -1,8 +1,11 @@
 import { Star, Home } from 'lucide-react'
 import type { ReviewWithProfile } from '@/types/blocks.types'
+import HostReplyControls from './HostReplyControls'
 
 interface Props {
   reviews: ReviewWithProfile[]
+  // Set only when the signed-in visitor is this homestay's host: shows Reply / Edit / Delete
+  hostSlug?: string
 }
 
 function StarRating({ rating }: { rating: number }) {
@@ -19,7 +22,7 @@ function StarRating({ rating }: { rating: number }) {
   )
 }
 
-export default function ReviewList({ reviews }: Props) {
+export default function ReviewList({ reviews, hostSlug }: Props) {
   return (
     <div className="space-y-5">
       {reviews.map((r) => (
@@ -46,7 +49,9 @@ export default function ReviewList({ reviews }: Props) {
           </div>
           <p className="text-sm text-stone-600 leading-relaxed ml-11">{r.comment}</p>
 
-          {r.host_reply && (
+          {hostSlug ? (
+            <HostReplyControls reviewId={r.id} reply={r.host_reply} replyAt={r.host_reply_at} slug={hostSlug} />
+          ) : r.host_reply && (
             <div className="ml-11 mt-3 pl-3 border-l-2 border-brand-200 space-y-0.5">
               <p className="flex items-center gap-1 text-xs font-semibold text-brand-700">
                 <Home size={11} /> Host reply

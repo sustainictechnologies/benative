@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { assertAdmin } from '@/lib/adminAuth'
+import { emailNewReview } from '@/lib/reviewEmail'
 import { revalidatePath } from 'next/cache'
 
 export async function submitReview(
@@ -21,6 +22,14 @@ export async function submitReview(
   const sanitized = comment.trim().slice(0, 1000)
   if (!sanitized) return { error: 'Review comment cannot be empty.' }
 
+  // The homestay's own host replies to reviews instead (the review box is hidden for them too)
+  const { data: homestay } = await createAdminClient()
+    .from('homestays')
+    .select('host_user_id')
+    .eq('id', homestayId)
+    .maybeSingle()
+  if (homestay?.host_user_id === user.id) return { error: "You're the host of this homestay, so you can't review it." }
+
   const { error } = await supabase.from('reviews').insert({
     homestay_id: homestayId,
     user_id: user.id,
@@ -32,6 +41,9 @@ export async function submitReview(
     if (error.code === '23505') return { error: 'You have already reviewed this homestay.' }
     return { error: 'Failed to submit review. Please try again.' }
   }
+
+  // Tells the host (and BeNative) by email; waited for so Vercel doesn't stop it halfway, never fails the review
+  await emailNewReview({ homestayId, reviewerId: user.id, rating, comment: sanitized })
 
   revalidatePath(`/homestays/${slug}`)
   return { success: true }
