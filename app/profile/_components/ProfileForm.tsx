@@ -83,7 +83,7 @@ export default function ProfileForm({ userId, email, initialName, initialAvatarU
         <div className="relative shrink-0">
           <div className="w-20 h-20 rounded-full bg-brand-600 flex items-center justify-center overflow-hidden border-4 border-brand-100 relative">
             {avatarUrl ? (
-              <Image src={avatarUrl} alt="avatar" fill className="object-cover" sizes="80px" />
+              <Image src={avatarUrl} alt="avatar" fill className="object-cover" sizes="80px" unoptimized />
             ) : (
               <span className="text-white text-2xl font-bold">{initials}</span>
             )}

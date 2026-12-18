@@ -7,6 +7,7 @@ import NavLinks from '@/components/NavLinks'
 import UserButton from '@/components/UserButton'
 import BeNativeLogo from '@/components/BeNativeLogo'
 import PageViewTracker from '@/components/PageViewTracker'
+import { SHOW_ORIGINAL_ON_ERROR } from '@/lib/supabase/imageUrl'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
@@ -20,6 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${inter.variable} ${inter.className} bg-white text-stone-900 antialiased flex flex-col min-h-screen`}>
+        {/* First, so it is ready before any photo loads */}
+        <script dangerouslySetInnerHTML={{ __html: SHOW_ORIGINAL_ON_ERROR }} />
 
         <header className="sticky top-0 z-[1000] bg-white/95 backdrop-blur-md border-b border-stone-100 shadow-sm">
           <div className="px-4 sm:px-6 h-16 flex items-end pb-2 gap-5">

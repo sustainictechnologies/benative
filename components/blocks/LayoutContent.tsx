@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
 
 interface LayoutCell {
   id: string
@@ -66,7 +67,7 @@ function ImageCell({ url, cellId, cells }: { url: string; cellId: string; cells:
   const fit = (cells[`${cellId}-fit`] ?? 'cover') as 'cover' | 'contain'
   return (
     <div className="relative w-full aspect-video rounded-lg overflow-hidden">
-      <Image src={url} alt="" fill className={`object-${fit}`} sizes="(max-width: 768px) 100vw, 50vw" />
+      <Image src={supabaseImgUrl(url, { width: 1200, quality: 80 })} alt="" fill className={`object-${fit}`} unoptimized />
     </div>
   )
 }

@@ -63,6 +63,7 @@ export default function HostStoryBlock({ data }: Props) {
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, 192px"
+          unoptimized
           style={imgStyle}
         />
       </div>

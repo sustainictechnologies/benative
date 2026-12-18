@@ -14,6 +14,7 @@ export default function FinalCTA({ imageMap = {} }: { imageMap?: Record<string, 
             fill
             className="object-cover"
             sizes="100vw"
+            unoptimized
           />
         </div>
 

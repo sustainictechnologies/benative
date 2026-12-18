@@ -86,7 +86,7 @@ export default function UserButton() {
         className="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center overflow-hidden border-2 border-white hover:border-brand-300 transition-colors shadow-sm focus:outline-none relative"
       >
         {avatarUrl ? (
-          <Image src={avatarUrl} alt="avatar" fill className="object-cover" sizes="36px" />
+          <Image src={avatarUrl} alt="avatar" fill className="object-cover" sizes="36px" unoptimized />
         ) : (
           <span className="text-white text-sm font-bold">{initials}</span>
         )}
