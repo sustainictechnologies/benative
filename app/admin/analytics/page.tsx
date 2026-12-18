@@ -11,7 +11,20 @@ interface PageView {
   referrer: string | null
   user_agent: string | null
   user_id: string | null    // the signed-in visitor's account; empty for signed-out visitors
+  utm_source?: string | null   // tags of the shared link the visit came through (lib/utm.ts)
+  utm_medium?: string | null
   created_at: string
+}
+
+// Arrivals through one tagged shared link: a page with one set of tags
+interface SharedLinkStat {
+  key: string
+  path: string
+  source: string | null
+  medium: string | null
+  campaign: string | null
+  week: number
+  total: number
 }
 
 interface Person {
@@ -63,6 +76,7 @@ export default function AnalyticsPage() {
   const [weekCount, setWeek]        = useState(0)
   const [topPages, setTopPages]     = useState<PageStat[]>([])
   const [homestayVisits, setHomestayVisits] = useState<HomestayVisits[]>([])
+  const [sharedLinks, setSharedLinks] = useState<SharedLinkStat[]>([])
   const [showHomestays, setShowHomestays]   = useState(false)   // the table opens from the Homestay visits card
   const [people, setPeople]         = useState<Record<string, Person>>({})          // account id → name and email
   const [visitors, setVisitors]     = useState<Visitor[]>([])
@@ -113,6 +127,26 @@ export default function AnalyticsPage() {
     }))
     perHomestay.sort((a, b) => b.week - a.week || b.total - a.total)
 
+    // Visits that came through a tagged shared link (Admin → Homestays → Share link): the newest 5,000,
+    // counted per page and set of tags. Empty until supabase/page_views_utm.sql has been run.
+    const { data: tagged } = await supabase
+      .from('page_views')
+      .select('path, utm_source, utm_medium, utm_campaign, created_at')
+      .or('utm_source.not.is.null,utm_medium.not.is.null,utm_campaign.not.is.null')
+      .order('created_at', { ascending: false })
+      .limit(5000)
+    const weekStart = new Date(startOfWeek).getTime()
+    const byLink = new Map<string, SharedLinkStat>()
+    for (const v of tagged ?? []) {
+      const key = [v.path, v.utm_source, v.utm_medium, v.utm_campaign].join('|')
+      const stat = byLink.get(key) ??
+        { key, path: v.path, source: v.utm_source, medium: v.utm_medium, campaign: v.utm_campaign, week: 0, total: 0 }
+      stat.total += 1
+      if (new Date(v.created_at).getTime() >= weekStart) stat.week += 1
+      byLink.set(key, stat)
+    }
+    const linkStats = Array.from(byLink.values()).sort((a, b) => b.week - a.week || b.total - a.total)
+
     // Signed-in visitors: their newest 1,000 visits, grouped per person (newest visitor first)
     const { data: signedIn } = await supabase
       .from('page_views')
@@ -154,6 +188,7 @@ export default function AnalyticsPage() {
     setWeek(week || 0)
     setTopPages(sorted)
     setHomestayVisits(perHomestay)
+    setSharedLinks(linkStats)
     setRefreshed(new Date())
     setLoading(false)
   }, [])
@@ -271,6 +306,53 @@ export default function AnalyticsPage() {
           </div>
         )}
 
+        {/* Visits from shared links: arrivals through tagged links (Admin → Homestays → Share link) */}
+        <div className="bg-white rounded-2xl border border-stone-100 p-5 shadow-sm">
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+            <h3 className="text-sm font-semibold text-stone-700">Visits from Shared Links</h3>
+            <span className="text-xs text-stone-300">Links copied from Admin → Homestays → Share link · sorted by last 7 days</span>
+          </div>
+
+          {loading ? (
+            <div className="space-y-2">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="h-9 bg-stone-50 rounded-lg animate-pulse" />
+              ))}
+            </div>
+          ) : sharedLinks.length === 0 ? (
+            <p className="text-sm text-stone-400 text-center py-10">
+              No visits from shared links yet. Copy a link in Admin → Homestays (the share button) and post it.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-xs text-stone-400 border-b border-stone-100">
+                    <th className="text-left font-medium pb-2">Page</th>
+                    <th className="text-left font-medium pb-2">Shared on</th>
+                    <th className="text-left font-medium pb-2">Kind</th>
+                    <th className="text-left font-medium pb-2">Campaign</th>
+                    <th className="text-right font-medium pb-2 w-28">Last 7 days</th>
+                    <th className="text-right font-medium pb-2 w-24">All time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sharedLinks.map((s) => (
+                    <tr key={s.key} className="border-b border-stone-50 last:border-0">
+                      <td className="py-2.5 pr-4 font-medium text-stone-700">{pageTitles[s.path] ?? s.path}</td>
+                      <td className="py-2.5 pr-4 text-stone-600 capitalize">{s.source ?? '—'}</td>
+                      <td className="py-2.5 pr-4 text-stone-600 capitalize">{s.medium ?? '—'}</td>
+                      <td className="py-2.5 pr-4 text-stone-500">{s.campaign ?? '—'}</td>
+                      <td className="py-2.5 text-right tabular-nums font-semibold text-stone-800">{s.week}</td>
+                      <td className="py-2.5 text-right tabular-nums text-stone-600">{s.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
         {/* Main grid */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
 
@@ -300,6 +382,14 @@ export default function AnalyticsPage() {
                     <div key={v.id} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-stone-50 transition-colors">
                       <div className={`w-2 h-2 rounded-full shrink-0 ${isLive ? 'bg-emerald-400' : 'bg-stone-200'}`} />
                       <span className="text-sm text-stone-700 font-medium flex-1 truncate">{v.path}</span>
+                      {(v.utm_source || v.utm_medium) && (
+                        <span
+                          className="text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full truncate max-w-[8rem] shrink-0"
+                          title="Came through a shared link"
+                        >
+                          {[v.utm_source, v.utm_medium].filter(Boolean).join(' · ')}
+                        </span>
+                      )}
                       <span
                         className={`text-xs truncate max-w-[9rem] shrink-0 ${v.user_id ? 'text-stone-600' : 'text-stone-300'}`}
                         title={v.user_id ? people[v.user_id]?.email : undefined}

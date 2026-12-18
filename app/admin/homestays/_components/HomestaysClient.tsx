@@ -5,10 +5,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   Pencil, Trash2, ShieldCheck, MapPin, Search,
-  ExternalLink, Layers, AlertTriangle, X, Check, Tag, Globe, UserCheck,
+  ExternalLink, Layers, AlertTriangle, X, Check, Tag, Globe, UserCheck, Share2, Copy,
 } from 'lucide-react'
 import { saveCategories, saveSubCategories, toggleShowOnHomepage, linkHostAccount, unlinkHostAccount, removeHomestay } from '../actions'
 import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import { shareLink } from '@/lib/utm'
 import { SUB_CATEGORY_GROUPS } from '@/lib/subCategories'
 import { FACILITIES, FACILITY_GROUPS } from '@/lib/facilities'
 
@@ -152,6 +153,108 @@ function LinkHostPanel({
       {error && <p className="text-xs text-rose-500 mt-2">{error}</p>}
       <p className="text-[10px] text-stone-400 mt-2">
         The host must already have an account on BeNative (created via /login). Enter their registered email address.
+      </p>
+    </div>
+  )
+}
+
+/* ── Share-link panel ────────────────────────────────────────── */
+// Makes a link to the homestay's page with shared-link tags (lib/utm.ts), so Admin → Analytics →
+// Visits from Shared Links can count the visits each post or message brings
+const SHARE_SOURCES = [
+  { value: 'instagram', label: 'Instagram' },
+  { value: 'whatsapp',  label: 'WhatsApp' },
+  { value: 'facebook',  label: 'Facebook' },
+  { value: 'youtube',   label: 'YouTube' },
+]
+const SHARE_KINDS = [
+  { value: 'bio',    label: 'Bio' },
+  { value: 'post',   label: 'Post' },
+  { value: 'story',  label: 'Story' },
+  { value: 'dm',     label: 'Message' },
+  { value: 'status', label: 'Status' },
+  { value: 'group',  label: 'Group' },
+]
+
+function SharePanel({ slug, onClose }: { slug: string; onClose: () => void }) {
+  const [source,   setSource]   = useState('instagram')
+  const [kind,     setKind]     = useState('bio')
+  const [campaign, setCampaign] = useState('')
+  const [copied,   setCopied]   = useState(false)
+
+  const link = shareLink(`/homestays/${slug}`, { utm_source: source, utm_medium: kind, utm_campaign: campaign })
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // No clipboard access: the link box below can be selected and copied by hand
+    }
+  }
+
+  const pill = (active: boolean) =>
+    `px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+      active ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-stone-200 text-stone-600 hover:border-brand-300'
+    }`
+
+  return (
+    <div className="col-span-full px-5 py-4 bg-stone-50 border-t border-stone-100 space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-bold uppercase tracking-widest text-stone-500">Share Link</p>
+        <button onClick={onClose} aria-label="Close" className="text-stone-400 hover:text-stone-600"><X size={14} /></button>
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-xs text-stone-500 w-20 shrink-0">Shared on</span>
+        {SHARE_SOURCES.map(s => (
+          <button key={s.value} type="button" aria-pressed={source === s.value} onClick={() => { setSource(s.value); setCopied(false) }} className={pill(source === s.value)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-xs text-stone-500 w-20 shrink-0">Kind</span>
+        {SHARE_KINDS.map(k => (
+          <button key={k.value} type="button" aria-pressed={kind === k.value} onClick={() => { setKind(k.value); setCopied(false) }} className={pill(kind === k.value)}>
+            {k.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <label htmlFor={`campaign-${slug}`} className="text-xs text-stone-500 w-20 shrink-0">Campaign</label>
+        <input
+          id={`campaign-${slug}`}
+          value={campaign}
+          onChange={e => { setCampaign(e.target.value); setCopied(false) }}
+          placeholder="Optional, e.g. diwali-offer"
+          maxLength={60}
+          className="flex-1 min-w-[12rem] max-w-xs text-xs border border-stone-200 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-400 text-stone-700 placeholder:text-stone-300"
+        />
+      </div>
+
+      <div className="flex gap-2 items-center">
+        <input
+          readOnly
+          value={link}
+          aria-label="Share link"
+          onFocus={e => e.currentTarget.select()}
+          className="flex-1 min-w-0 text-xs bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-700 font-mono"
+        />
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors whitespace-nowrap"
+        >
+          {copied ? <Check size={12} /> : <Copy size={12} />}
+          {copied ? 'Copied!' : 'Copy link'}
+        </button>
+      </div>
+      <p className="text-[10px] text-stone-400">
+        The page looks the same. Visits through this link show in Analytics → Visits from Shared Links.
       </p>
     </div>
   )
@@ -311,6 +414,7 @@ export default function HomestaysClient({ homestays }: Props) {
   const [deleteErr,    setDeleteErr]    = useState('')
   const [expandedId,   setExpandedId]   = useState<string | null>(null)
   const [linkHostId,   setLinkHostId]   = useState<string | null>(null)
+  const [shareId,      setShareId]      = useState<string | null>(null)
   const [togglingId,   setTogglingId]   = useState<string | null>(null)
 
   const handleToggleHomepage = async (id: string, current: boolean) => {
@@ -507,7 +611,7 @@ export default function HomestaysClient({ homestays }: Props) {
 
                         {/* Categories */}
                         <button
-                          onClick={() => { setExpandedId(expandedId === h.id ? null : h.id); setLinkHostId(null) }}
+                          onClick={() => { setExpandedId(expandedId === h.id ? null : h.id); setLinkHostId(null); setShareId(null) }}
                           title={facilityCount(h.category_slugs) > 0 ? `Edit ${facilityCount(h.category_slugs)} facilities` : 'Assign Taxonomy'}
                           className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors ${
                             expandedId === h.id
@@ -522,7 +626,7 @@ export default function HomestaysClient({ homestays }: Props) {
 
                         {/* Link host */}
                         <button
-                          onClick={() => { setLinkHostId(linkHostId === h.id ? null : h.id); setExpandedId(null) }}
+                          onClick={() => { setLinkHostId(linkHostId === h.id ? null : h.id); setExpandedId(null); setShareId(null) }}
                           title={h.host_user_id ? 'Host account linked — click to manage' : 'Link host account'}
                           className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors ${
                             linkHostId === h.id
@@ -534,6 +638,22 @@ export default function HomestaysClient({ homestays }: Props) {
                         >
                           <UserCheck size={14} />
                         </button>
+
+                        {/* Share link: only for homestays that are live on the site */}
+                        {h.has_location && (
+                          <button
+                            onClick={() => { setShareId(shareId === h.id ? null : h.id); setExpandedId(null); setLinkHostId(null) }}
+                            title="Share link (counts visits from Instagram, WhatsApp…)"
+                            aria-label="Share link"
+                            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors ${
+                              shareId === h.id
+                                ? 'bg-brand-100 text-brand-600'
+                                : 'text-stone-400 hover:text-brand-600 hover:bg-brand-50'
+                            }`}
+                          >
+                            <Share2 size={14} />
+                          </button>
+                        )}
 
                         {/* View */}
                         <Link
@@ -586,6 +706,11 @@ export default function HomestaysClient({ homestays }: Props) {
                     onClose={() => setLinkHostId(null)}
                     onSaved={() => { setLinkHostId(null); router.refresh() }}
                   />
+                )}
+
+                {/* Share-link panel */}
+                {shareId === h.id && (
+                  <SharePanel slug={h.slug} onClose={() => setShareId(null)} />
                 )}
               </div>
             ))}
