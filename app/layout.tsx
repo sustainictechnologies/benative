@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="flex items-center gap-2 shrink-0">
               <BeNativeLogo height={36} markOnly={true} />
               <div className="leading-none">
-                <p className="text-xl font-bold tracking-tight" style={{ color: '#2d4520', fontFamily: "Georgia, 'Times New Roman', serif" }}>BeNative</p>
+                <p className="text-xl font-bold tracking-tight" style={{ color: '#2d4520', fontFamily: "Georgia, 'Times New Roman', serif" }}>BeNative<span className="relative -top-[0.3em] align-top text-[0.5em] font-normal ml-px">™</span></p>
                 <p className="text-[7px] tracking-[0.18em] uppercase" style={{ color: '#2d4520' }}>Travel Beyond the Guidebook</p>
               </div>
             </Link>
@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="mb-3">
                 <div className="flex items-center gap-2.5 mb-1">
                   <BeNativeLogo height={36} markOnly={true} color="#ffffff" />
-                  <span className="text-xl font-bold text-white" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>BeNative</span>
+                  <span className="text-xl font-bold text-white" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>BeNative<span className="relative -top-[0.3em] align-top text-[0.5em] font-normal ml-px">™</span></span>
                 </div>
                 <p className="text-[8px] tracking-[0.2em] uppercase text-white/60">Travel Beyond the Guidebook</p>
               </div>
