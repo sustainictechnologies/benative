@@ -12,6 +12,7 @@ import type { Metadata } from 'next'
 import JsonLd from '@/components/JsonLd'
 import { pageMetadata, SITE_URL } from '@/lib/site'
 import { autoSeoTitle, autoSeoDescription, joinPlace } from '@/lib/homestaySeo'
+import { withCoverFirst } from '@/lib/galleryWithCover'
 
 export const revalidate = 60
 
@@ -146,13 +147,17 @@ export default async function HomestayPage({ params }: Props) {
   }
 
   // The first photo gallery with photos opens the page, and the hero then shows its text without its cover photo.
+  // The card photo (cover) becomes the gallery's first photo instead (lib/galleryWithCover.ts).
   // A homestay without gallery photos keeps its cover photo and the order set in the builder.
-  const gallery = blocks.find((b) => {
+  const savedGallery = blocks.find((b) => {
     const d = b.content_data as any
     return b.block_type === 'gallery' && d?.hidden !== true &&
       ((d?.items ?? []).some((item: any) => item?.url) || (d?.images ?? []).some(Boolean))
   })
-  let orderedBlocks = gallery ? [gallery, ...blocks.filter((b) => b !== gallery)] : blocks
+  // What the card photo shows, as written under it in the builder (the hero block holds the card photo)
+  const heroData = blocks.find((b) => b.block_type === 'hero' && (b.content_data as any)?.cover_image_url === homestay.cover_image_url)?.content_data as any
+  const gallery = savedGallery ? withCoverFirst(savedGallery, homestay.cover_image_url, heroData?.cover_description) : undefined
+  let orderedBlocks = gallery ? [gallery, ...blocks.filter((b) => b !== savedGallery)] : blocks
 
   // The tags appear where the builder's Tags block is placed. Without one, right below the gallery
   // (or first, when there is no gallery).

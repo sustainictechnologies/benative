@@ -23,6 +23,7 @@ function useBlockTheme(id: string): React.CSSProperties {
 /* ─── 1. HERO BLOCK ─────────────────────────────────────── */
 function HeroPreview({ id }: { id: string }) {
   const theme = useBlockTheme(id)
+  const { photoDescriptionBase } = useBuilder()
   return (
     <div className="rounded-2xl overflow-hidden border border-stone-200 bg-white" style={theme}>
       <div className="w-full aspect-[16/9] overflow-hidden">
@@ -33,6 +34,12 @@ function HeroPreview({ id }: { id: string }) {
           className="w-full h-full object-cover"
         />
       </div>
+      {/* What the card photo shows: starts as "Aranya Homestay, Devli, Malvan" */}
+      <SinglePhotoDescription
+        id={id} imageKey="cover" filled={photoDescriptionBase}
+        example="The farmhouse among mango trees"
+        className="w-full border-b border-stone-100"
+      />
       {/* Builder only: what this photo is used for on the site */}
       <div className="flex items-start gap-2 px-6 py-2.5 bg-brand-50 border-b border-brand-100 text-xs text-brand-800">
         <Info size={14} className="mt-0.5 shrink-0" />
@@ -236,7 +243,7 @@ const POSITION_GRID = [
 const HOST_PHOTO_DEFAULT = 'https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=120&q=70'
 
 function HostPhotoEditor({ id }: { id: string }) {
-  const { getText, updateText, getImage, updateImage, previewMode } = useBuilder()
+  const { getText, updateText, getImage, updateImage, previewMode, homestayName } = useBuilder()
   const [showModal, setShowModal] = useState(false)
 
   const shape = getText(id, 'host-shape', 'rounded') as 'circle' | 'rounded' | 'square'
@@ -280,6 +287,12 @@ function HostPhotoEditor({ id }: { id: string }) {
             <span className="text-white text-[10px] font-bold">Replace</span>
           </div>
         </div>
+        {/* What the host photo shows: starts as "Host of Aranya Homestay" */}
+        <SinglePhotoDescription
+          id={id} imageKey="host-photo" filled={homestayName ? `Host of ${homestayName}` : ''}
+          example="Sunita Patil in her kitchen garden"
+          className="w-48 rounded-md border border-stone-200"
+        />
         <span className="text-[9px] text-stone-400">Click to replace &amp; crop</span>
       </div>
 
@@ -861,6 +874,39 @@ function PhotoDescriptionBox({ value, onChange, title, className }: {
       onFocus={() => setTyping(true)}
       onBlur={() => setTyping(false)}
       className={`block resize-none overflow-hidden ${typing ? 'whitespace-pre-wrap' : 'whitespace-pre'} ${className}`}
+    />
+  )
+}
+
+// The description box under a single photo (the card photo, the host photo), like the gallery's: it starts filled in
+// with `filled` in grey italic and follows the name and address while it still has that text (marked "-desc-auto").
+// Once the admin types in it, the text is theirs and is published exactly as written.
+function SinglePhotoDescription({ id, imageKey, filled, example, className }: {
+  id: string; imageKey: string; filled: string; example: string; className: string
+}) {
+  const { getText, updateText, getImage, previewMode } = useBuilder()
+  const descKey  = `${imageKey}-desc`
+  const autoKey  = `${imageKey}-desc-auto`
+  const hasPhoto = getImage(id, imageKey, '').startsWith('http')
+  useEffect(() => {
+    if (!hasPhoto || !filled) return
+    const current = getText(id, descKey, '').trim()
+    const isAuto  = getText(id, autoKey, '') === 'true'
+    if (current && !isAuto) return
+    if (current === filled) return
+    updateText(id, descKey, filled)
+    updateText(id, autoKey, 'true')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, descKey, filled, hasPhoto])
+
+  if (previewMode) return null
+  const filledIn = getText(id, autoKey, '') === 'true'
+  return (
+    <PhotoDescriptionBox
+      value={getText(id, descKey, '')}
+      onChange={v => { updateText(id, descKey, v || null); updateText(id, autoKey, null) }}
+      title={(filledIn ? 'Filled in for you: replace it with what the photo shows. ' : '') + `What the photo shows, e.g. "${example}". Google Images and screen readers use it.`}
+      className={`text-[11px] px-2 py-1.5 bg-stone-50 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-inset focus:ring-brand-300 ${filledIn ? 'italic text-stone-400' : 'text-stone-700'} ${className}`}
     />
   )
 }

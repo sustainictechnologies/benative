@@ -1,5 +1,6 @@
 export interface HeroBlockData {
   cover_image_url: string
+  cover_description?: string   // what the card photo shows, written in the builder
   tagline?: string
 }
 
@@ -17,6 +18,7 @@ export interface FoodItemData {
 
 export interface HostStoryBlockData {
   host_image_url: string
+  host_image_description?: string   // what the host photo shows, written in the builder
   story_title: string
   story_text: string
   sub_texts?: { id: string; content: string }[]

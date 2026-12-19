@@ -15,7 +15,7 @@ export default function HeroBlock({ data, hostName, hideCover }: Props) {
         <div className="relative w-full h-56 sm:h-72 bg-stone-100 overflow-hidden">
           <Image
             src={supabaseImgUrl(data.cover_image_url, { width: 1200, quality: 80 })}
-            alt={`${hostName}'s homestay`}
+            alt={data.cover_description?.trim() || `${hostName}'s homestay`}
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 768px"

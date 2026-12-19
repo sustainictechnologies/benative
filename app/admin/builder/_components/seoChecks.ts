@@ -72,9 +72,9 @@ interface PageText {
   headings:   string[]
   paragraphs: string[]   // in page order
   photos:     number
-  galleryPhotos:    number
-  describedPhotos:  number   // gallery photos with a description written under them
-  autoPhotos:       number   // gallery photos with only the text the builder filled in ("<homestay>, <place>: photo 2")
+  describablePhotos: number   // the photos with a description box: the gallery's, the card photo and the host photo
+  describedPhotos:   number   // of those, the ones with a description written under them
+  autoPhotos:        number   // of those, the ones with only the text the builder filled in ("<homestay>, <place>: photo 2")
 }
 
 function parseJson<T>(raw: string | undefined, fallback: T): T {
@@ -93,12 +93,21 @@ function pageText(blocks: CanvasBlock[]): PageText {
   const headings: string[]   = []
   const paragraphs: string[] = []
   let photos = 0
-  let galleryPhotos = 0
+  let describablePhotos = 0
   let describedPhotos = 0
   let autoPhotos = 0
   const add =(list: string[], ...values: (string | undefined)[]) =>
     values.forEach(v => { if (v?.trim()) list.push(v.trim()) })
   const joined = (...values: (string | undefined)[]) => values.filter(v => v?.trim()).join('. ')
+  // A photo's description box: a filled-in description is marked "-desc-auto" until someone types in its box,
+  // and is not counted as written
+  const countDescriptions = (txt: Record<string, string>, keys: string[]) => {
+    const withText = keys.filter(k => txt[`${k}-desc`]?.trim())
+    const auto     = withText.filter(k => txt[`${k}-desc-auto`] === 'true').length
+    describablePhotos += keys.length
+    autoPhotos        += auto
+    describedPhotos   += withText.length - auto
+  }
 
   for (const block of blocks) {
     if (block.hidden) continue
@@ -108,11 +117,15 @@ function pageText(blocks: CanvasBlock[]): PageText {
     switch (block.type) {
       case 'hero':
         add(paragraphs, txt['tagline'])
-        if (isPhoto(img['cover'])) photos++
+        if (isPhoto(img['cover'])) {
+          photos++
+          countDescriptions(txt, ['cover'])
+        }
         break
       case 'host-story':
         add(headings, txt['story-title'])
         add(paragraphs, ...(txt['story-body'] ?? '').split(/\n+/))
+        if (isPhoto(img['host-photo'])) countDescriptions(txt, ['host-photo'])
         break
       case 'activity-log':
         for (const a of parseJson<unknown[]>(txt['activities'], [])) {
@@ -152,13 +165,8 @@ function pageText(blocks: CanvasBlock[]): PageText {
         // The photos Publish saves: those listed in the gallery's order (older galleries: every gallery photo)
         const order = parseJson<{ key?: string }[]>(txt['gallery-meta'], []).map(m => m.key ?? '')
         const keys  = (order.length ? order : Object.keys(img).filter(k => k.startsWith('gallery-'))).filter(k => isPhoto(img[k]))
-        photos          += keys.length
-        galleryPhotos   += keys.length
-        // A filled-in description is marked "-desc-auto" until someone types in its box: it is not counted as written
-        const withText = keys.filter(k => txt[`${k}-desc`]?.trim())
-        const auto     = withText.filter(k => txt[`${k}-desc-auto`] === 'true').length
-        autoPhotos      += auto
-        describedPhotos += withText.length - auto
+        photos += keys.length
+        countDescriptions(txt, keys)
         break
       }
       case 'map':
@@ -179,7 +187,7 @@ function pageText(blocks: CanvasBlock[]): PageText {
     }
   }
 
-  return { headings, paragraphs, photos, galleryPhotos, describedPhotos, autoPhotos }
+  return { headings, paragraphs, photos, describablePhotos, describedPhotos, autoPhotos }
 }
 
 /* ─── Matching words ─────────────────────────────────────── */
@@ -213,7 +221,7 @@ const SCORE: Record<CheckStatus, number> = { good: 1, ok: 0.5, bad: 0 }
 
 export function analyzeSeo({ keyword, title, description, slug, blocks }: SeoInput): SeoAnalysis {
   const kw = normalize(keyword)
-  const { headings, paragraphs, photos, galleryPhotos, describedPhotos, autoPhotos } = pageText(blocks)
+  const { headings, paragraphs, photos, describablePhotos, describedPhotos, autoPhotos } = pageText(blocks)
   const allText = [...headings, ...paragraphs].join('\n')
   const words   = wordCount(allText)
   const uses    = countPhrase(allText, kw)
@@ -327,13 +335,14 @@ export function analyzeSeo({ keyword, title, description, slug, blocks }: SeoInp
     },
     {
       id: 'photo-descriptions', label: 'Photo descriptions', weight: 3,
-      // Green only when every photo has a description someone wrote; the filled-in text alone keeps it orange
-      status: galleryPhotos > 0 && describedPhotos === galleryPhotos ? 'good' : describedPhotos + autoPhotos > 0 ? 'ok' : 'bad',
-      detail: galleryPhotos === 0
-        ? 'No gallery photos yet.'
-        : describedPhotos === galleryPhotos
-          ? `${describedPhotos} of ${galleryPhotos} gallery ${galleryPhotos === 1 ? 'photo' : 'photos'} described. Google Images can tell what each one shows.`
-          : `${describedPhotos} of ${galleryPhotos} gallery ${galleryPhotos === 1 ? 'photo' : 'photos'} described by you` +
+      // The gallery photos, the card photo and the host photo. Green only when every one has a description
+      // someone wrote; the filled-in text alone keeps it orange
+      status: describablePhotos > 0 && describedPhotos === describablePhotos ? 'good' : describedPhotos + autoPhotos > 0 ? 'ok' : 'bad',
+      detail: describablePhotos === 0
+        ? 'No photos yet.'
+        : describedPhotos === describablePhotos
+          ? `${describedPhotos} of ${describablePhotos} ${describablePhotos === 1 ? 'photo' : 'photos'} described (gallery, card and host photos). Google Images can tell what each one shows.`
+          : `${describedPhotos} of ${describablePhotos} ${describablePhotos === 1 ? 'photo' : 'photos'} described by you (gallery, card and host photos)` +
             (autoPhotos > 0 ? `; ${autoPhotos} still ${autoPhotos === 1 ? 'has' : 'have'} the filled-in text (shown in grey)` : '') +
             '. Write what each photo shows in the box under it, e.g. "Sunset from the verandah": Google Images reads it.',
     },

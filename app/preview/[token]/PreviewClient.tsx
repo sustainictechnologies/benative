@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, MapPin, Languages, Rocket, Home, ArrowRight, Check } from 'lucide-react'
 import BlockRenderer from '@/components/blocks/BlockRenderer'
 import type { HomestayBlock } from '@/types/blocks.types'
+import { withCoverFirst } from '@/lib/galleryWithCover'
 
 // The launch that comes with a new homestay's preview: ready (the address of its launch page), already
 // used (the live page), or none (an earlier preview, or a live homestay's changes)
@@ -36,7 +37,7 @@ export default function PreviewClient({ blocksData, pageMeta, launch = null, sig
   const canLaunch = !!launch && 'href' in launch
   const isLive    = !!launch && 'liveSlug' in launch
 
-  const blocks = blocksData.map((b, i) => ({
+  const savedBlocks = blocksData.map((b, i) => ({
     id:           `preview-${i}`,
     homestay_id:  'preview',
     sort_order:   i,
@@ -44,12 +45,17 @@ export default function PreviewClient({ blocksData, pageMeta, launch = null, sig
     content_data: b.content_data,
   })) as HomestayBlock[]
 
-  // As on the published page: with a photo gallery, the hero shows its text without its cover photo
-  const hasGallery = blocks.some(b => {
+  // As on the published page: with a photo gallery, the hero shows its text without its cover photo,
+  // and the cover (the card photo) becomes the gallery's first photo instead
+  const galleryIndex = savedBlocks.findIndex(b => {
     const d = b.content_data as any
     return b.block_type === 'gallery' && d?.hidden !== true &&
       ((d?.items ?? []).some((item: any) => item?.url) || (d?.images ?? []).some(Boolean))
   })
+  const hasGallery = galleryIndex >= 0
+  const hero  = blocksData.find(b => b.type === 'hero')?.content_data as { cover_image_url?: string | null; cover_description?: string } | undefined
+  const cover = hero?.cover_image_url
+  const blocks = savedBlocks.map((b, i) => i === galleryIndex ? withCoverFirst(b, cover, hero?.cover_description) : b)
 
   const contactData = (blocksData.find(b => b.type === 'contact')?.content_data ?? {}) as Record<string, string>
   const homestay = {

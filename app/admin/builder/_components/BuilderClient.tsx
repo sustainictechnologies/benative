@@ -153,6 +153,7 @@ export default function BuilderClient() {
           switch (type) {
             case 'hero':
               if (d.cover_image_url)   images['cover']   = d.cover_image_url
+              if (d.cover_description) texts['cover-desc'] = d.cover_description
               if (d.tagline)           texts['tagline']  = d.tagline
               break
             case 'contact':
@@ -172,6 +173,7 @@ export default function BuilderClient() {
               break
             case 'host-story':
               if (d.host_image_url)         images['host-photo']  = d.host_image_url
+              if (d.host_image_description) texts['host-photo-desc'] = d.host_image_description
               if (d.story_title)            texts['story-title']  = d.story_title
               if (d.story_text)             texts['story-body']   = d.story_text
               if (d.host_photo_shape)       texts['host-shape']   = d.host_photo_shape
@@ -653,7 +655,8 @@ export default function BuilderClient() {
     setCellType,
     clearCell,
     photoDescriptionBase,
-  }), [updateImage, getImage, updateText, getText, previewMode, selectedElement, selectedId, addSubTextToSelected, removeSubText, addLayoutRow, removeLayoutRow, setRowCols, setCellType, clearCell, photoDescriptionBase])
+    homestayName:         pageName.trim(),
+  }), [updateImage, getImage, updateText, getText, previewMode, selectedElement, selectedId, addSubTextToSelected, removeSubText, addLayoutRow, removeLayoutRow, setRowCols, setCellType, clearCell, photoDescriptionBase, pageName])
 
   /* ── Drag handlers ───────────────────────────────────── */
   const handleDragStart = ({ active }: DragStartEvent) => {

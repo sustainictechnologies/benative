@@ -59,7 +59,7 @@ export default function HostStoryBlock({ data }: Props) {
       <div className="relative float-left w-32 h-40 md:w-48 md:h-56 mr-4 md:mr-6 mb-2 rounded-xl overflow-hidden">
         <Image
           src={supabaseImgUrl(data.host_image_url, { width: 400, quality: 85 })}
-          alt={data.story_title ?? 'Host photo'}
+          alt={data.host_image_description?.trim() || data.story_title || 'Host photo'}
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, 192px"

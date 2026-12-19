@@ -14,14 +14,21 @@ export function toContentData(block: CanvasBlock): Record<string, unknown> {
   const txt = block.props.texts  ?? {}
 
   switch (block.type) {
-    case 'hero':
+    case 'hero': {
+      // What the card photo shows, when written in the builder
+      const coverDescription = txt['cover-desc']?.trim()
       return {
         cover_image_url: img['cover']   ?? null,
+        ...(coverDescription ? { cover_description: coverDescription } : {}),
         tagline:         txt['tagline'] ?? null,
       }
-    case 'host-story':
+    }
+    case 'host-story': {
+      // What the host photo shows, when written in the builder
+      const hostDescription = txt['host-photo-desc']?.trim()
       return {
         host_image_url:   img['host-photo']  ?? null,
+        ...(hostDescription ? { host_image_description: hostDescription } : {}),
         host_photo_shape: txt['host-shape']  ?? 'rounded',
         host_photo_zoom:  parseFloat(txt['host-zoom']  ?? '1'),
         host_photo_pan_x: parseFloat(txt['host-pan-x'] ?? '50'),
@@ -29,6 +36,7 @@ export function toContentData(block: CanvasBlock): Record<string, unknown> {
         story_title:      txt['story-title'] ?? null,
         story_text:       txt['story-body']  ?? null,
       }
+    }
     case 'activity-log': {
       let activities: unknown[] = []
       try { activities = JSON.parse(txt['activities'] ?? '[]') } catch {}
