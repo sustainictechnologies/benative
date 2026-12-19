@@ -44,8 +44,8 @@ function HeroPreview({ id }: { id: string }) {
       <div className="flex items-start gap-2 px-6 py-2.5 bg-brand-50 border-b border-brand-100 text-xs text-brand-800">
         <Info size={14} className="mt-0.5 shrink-0" />
         <p>
-          This photo is used as the homestay&apos;s card image on Discover. The homestay page opens with the
-          photo gallery instead, if the homestay has one.
+          This photo is the homestay&apos;s card image on Discover. On the homestay page it opens the photo
+          gallery as its first, big photo; without a gallery, it shows at the top of the page.
         </p>
       </div>
       <div className="px-6 py-4">
