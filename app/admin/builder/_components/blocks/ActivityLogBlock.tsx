@@ -18,12 +18,27 @@ export interface ActivityItem {
 
 const DEFAULT_IDS = ['birding', 'farm', 'monsoon']
 
-const EMOJI_OPTIONS = [
-  '🌿','🌾','🌲','🌳','🌴','🍃','🌺','🌸','🌻','🌼',
-  '🦜','🦋','🐝','🐠','🐟','🦅','🦚','🐘','🦁','🐆',
-  '🏕️','🏔️','🗻','🌋','🏞️','🏖️','🌊','🌅','⛺','🛶',
-  '🎣','🚴','🥾','🧘','🏹','🎨','🎭','🎊','🔥','⭐',
-  '🍛','🫖','🌙','☀️','🌧️','❄️','🎯','🏺','📷','🎵',
+// The emoji to pick from, in groups. Each emoji is in one group only.
+const EMOJI_GROUPS: { name: string; emoji: string[] }[] = [
+  { name: 'Art & crafts',        emoji: ['🎨','🖌️','🖍️','🖼️','🏺','🧵','🧶','🧺','✂️','🪔','🕯️','📿','🥻','🪁'] },
+  { name: 'Music & dance',       emoji: ['🎵','🎶','🎼','🥁','🎷','🎺','🎸','🪕','🎻','🎹','🎤','🔔','💃','🕺'] },
+  { name: 'Culture & festivals', emoji: ['🎭','🎊','🎉','🎆','🎇','🏮','🛕','🕌','⛪','🕉️','🙏','🎪','🏛️','📜','📖'] },
+  { name: 'Food & farm',         emoji: ['🍛','🍚','🍲','🥘','🍳','🥥','🥭','🍌','🍍','🍉','🌶️','🧄','🥜','🍯','🥛','☕','🍵','🌾','🌽','🥕','🍆','🥔','🚜','🐄','🐃','🐐','🐓'] },
+  { name: 'Nature',              emoji: ['🌿','🌱','🌲','🌳','🌴','🍃','🍂','🍁','🌵','🍄','🌺','🌸','🌻','🌼','🌷','🏞️','🏔️','⛰️','🗻','🌋','🏕️','⛺','🏖️','🏝️','🌊','💧','🌅','🌄'] },
+  { name: 'Animals & birds',     emoji: ['🦜','🦚','🦅','🦉','🐦','🦢','🦩','🕊️','🦆','🐝','🦋','🐞','🦎','🐍','🐢','🐸','🐊','🐘','🐅','🐆','🦁','🐒','🦌','🐗','🐿️','🦇','🐠','🐟','🐬','🦀','🐚'] },
+  { name: 'Water & adventure',   emoji: ['🛶','🚣','🏊','🤿','🏄','⛵','🚤','🎣','🥾','🧗','🚴','🚵','🏃','🏇','🏹','🎯','🪂','🧭','🔦','🗺️','🛺','🚙','🏍️','🚂'] },
+  { name: 'Wellness',            emoji: ['🧘','💆','🛀','♨️','🛏️','💤'] },
+  { name: 'Sky & weather',       emoji: ['☀️','🌤️','⛅','🌧️','⛈️','🌈','❄️','🌙','🌕','🌟','⭐','✨','🌠','🌌','🔭','🔥'] },
+  { name: 'Games & more',        emoji: ['🏏','⚽','🏐','🏸','🏓','🎲','♟️','🎳','🤸','📷','📸','🎥','📚','🏡'] },
+]
+
+// Drawn icons for crafts that have no emoji (files in public/activity-icons)
+const DRAWN_ICONS: { name: string; url: string }[] = [
+  { name: 'String puppet',    url: '/activity-icons/string-puppet.svg' },
+  { name: 'Warli painting',   url: '/activity-icons/warli-painting.svg' },
+  { name: 'Handloom weaving', url: '/activity-icons/handloom-weaving.svg' },
+  { name: 'Shadow puppets',   url: '/activity-icons/shadow-puppets.svg' },
+  { name: 'Block printing',   url: '/activity-icons/block-printing.svg' },
 ]
 
 function defaultSelected(): ActivityItem[] {
@@ -70,6 +85,8 @@ export default function ActivityLogBlock({ blockId }: Props) {
 
   const selected    = parseSelected(getText(blockId, 'activities', JSON.stringify(DEFAULT_IDS)))
   const selectedIds = selected.map(a => a.id)
+  // A chosen drawing isn't an upload, so the upload button doesn't say "Icon uploaded" for it
+  const iconUploaded = !!newIconUrl && !DRAWN_ICONS.some(d => d.url === newIconUrl)
 
   // Load custom activities from Supabase
   useEffect(() => {
@@ -222,31 +239,20 @@ export default function ActivityLogBlock({ blockId }: Props) {
                       <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">New Activity</p>
 
                       <div className="flex gap-2">
-                        <div className="relative">
-                          <button
-                            type="button"
-                            onClick={() => setShowEmojiPicker(v => !v)}
-                            className="w-12 h-[30px] border border-stone-200 rounded-lg text-center text-sm hover:border-brand-400 transition-colors bg-stone-50"
-                          >
-                            {newEmoji}
-                          </button>
-                          {showEmojiPicker && (
-                            <div className="absolute left-0 top-9 z-10 w-64 bg-white border border-stone-200 rounded-xl shadow-xl p-2">
-                              <div className="grid grid-cols-10 gap-0.5">
-                                {EMOJI_OPTIONS.map(e => (
-                                  <button
-                                    key={e}
-                                    type="button"
-                                    onClick={() => { setNewEmoji(e); setShowEmojiPicker(false) }}
-                                    className={`w-6 h-6 flex items-center justify-center rounded text-base hover:bg-brand-50 transition-colors ${newEmoji === e ? 'bg-brand-100' : ''}`}
-                                  >
-                                    {e}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
+                        {/* Shows the icon when there is one, else the emoji */}
+                        <button
+                          type="button"
+                          onClick={() => setShowEmojiPicker(v => !v)}
+                          title="Choose an emoji or icon"
+                          aria-expanded={showEmojiPicker}
+                          className={`shrink-0 w-12 h-[30px] flex items-center justify-center border rounded-lg text-sm transition-colors bg-stone-50 ${
+                            showEmojiPicker ? 'border-brand-400' : 'border-stone-200 hover:border-brand-400'
+                          }`}
+                        >
+                          {newIconUrl
+                            ? <>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={newIconUrl} alt="" className="w-5 h-5 rounded object-cover" /></>
+                            : newEmoji}
+                        </button>
                         <input
                           value={newLabel}
                           onChange={e => setNewLabel(e.target.value)}
@@ -254,6 +260,47 @@ export default function ActivityLogBlock({ blockId }: Props) {
                           placeholder="Activity name *"
                         />
                       </div>
+
+                      {/* Opens inside the form (not floating), so the "Add Activity" panel can't cut it off */}
+                      {showEmojiPicker && (
+                        <div className="max-h-56 overflow-y-auto bg-white border border-stone-200 rounded-xl p-2 space-y-2">
+                          <div>
+                            <p className="text-[9px] font-bold text-stone-400 uppercase tracking-widest mb-1">Drawn icons</p>
+                            <div className="flex flex-wrap gap-1">
+                              {DRAWN_ICONS.map(d => (
+                                <button
+                                  key={d.url}
+                                  type="button"
+                                  onClick={() => { setNewIconUrl(d.url); setShowEmojiPicker(false) }}
+                                  title={d.name}
+                                  className={`w-9 h-9 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors ${newIconUrl === d.url ? 'bg-brand-100 ring-1 ring-brand-400' : ''}`}
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img src={d.url} alt={d.name} className="w-7 h-7 rounded-md object-cover" />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {EMOJI_GROUPS.map(g => (
+                            <div key={g.name}>
+                              <p className="text-[9px] font-bold text-stone-400 uppercase tracking-widest mb-1">{g.name}</p>
+                              <div className="flex flex-wrap gap-0.5">
+                                {g.emoji.map(e => (
+                                  <button
+                                    key={e}
+                                    type="button"
+                                    // Picking an emoji takes away any icon, so the emoji is what shows
+                                    onClick={() => { setNewEmoji(e); setNewIconUrl(''); setShowEmojiPicker(false) }}
+                                    className={`w-7 h-7 flex items-center justify-center rounded text-lg hover:bg-brand-50 transition-colors ${!newIconUrl && newEmoji === e ? 'bg-brand-100' : ''}`}
+                                  >
+                                    {e}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
                       <input
                         value={newDesc}
@@ -267,12 +314,12 @@ export default function ActivityLogBlock({ blockId }: Props) {
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
                         className={`w-full flex items-center justify-center gap-1.5 border border-dashed rounded-lg py-2 text-[11px] transition-all ${
-                          newIconUrl ? 'border-brand-400 text-brand-600 bg-brand-50' : 'border-stone-300 text-stone-500 hover:border-brand-400 hover:text-brand-600'
+                          iconUploaded ? 'border-brand-400 text-brand-600 bg-brand-50' : 'border-stone-300 text-stone-500 hover:border-brand-400 hover:text-brand-600'
                         }`}
                       >
                         {uploading
                           ? <><Loader2 size={11} className="animate-spin" /> Uploading…</>
-                          : newIconUrl
+                          : iconUploaded
                             ? '✓ Icon uploaded'
                             : <><Upload size={11} /> Upload Icon (optional)</>
                         }
