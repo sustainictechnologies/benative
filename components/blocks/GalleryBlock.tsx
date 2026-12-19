@@ -129,11 +129,13 @@ export default function GalleryBlock({ data, title, place }: Props) {
   // Two columns of small photos when there are three or four; with three, the last one runs along the bottom
   const deskColumns = deskSmall.length >= 3 ? 'grid-cols-[2fr_1fr_1fr]' : deskSmall.length > 0 ? 'grid-cols-[2fr_1fr]' : 'grid-cols-1'
   // The big photo: half the width beside two columns of small photos, two thirds beside one, else all of it.
-  // The phone and computer layouts give it the same sizes, so the browser downloads it once.
+  // The phone and computer layouts give it the same sizes, so the browser downloads it once. It opens the homestay
+  // page, so the browser downloads it before the other photos.
   const bigPhoto = {
     src:    supabaseImgUrl(photos[0].url, BIG_COPIES[BIG_COPIES.length - 1]),
     srcSet: supabaseImgSrcSet(photos[0].url, BIG_COPIES),
     sizes:  photoSizes(deskSmall.length >= 3 ? 1 / 2 : deskSmall.length > 0 ? 2 / 3 : 1),
+    fetchPriority: 'high' as const,
   }
   // A small photo on a computer: a quarter of the width beside two columns (half for the third of three), a third
   // beside one

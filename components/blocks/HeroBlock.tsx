@@ -21,6 +21,7 @@ export default function HeroBlock({ data, hostName, hideCover }: Props) {
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 768px"
             unoptimized
+            priority   // the top photo of a homestay page without a gallery: downloaded before the others
           />
           <PhotoPlaceholder />
         </div>
