@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { MapPin, ArrowRight } from 'lucide-react'
 import type { HomestayWithCategories } from '@/types/blocks.types'
 import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
 
 interface Props {
   homestay: HomestayWithCategories
@@ -34,6 +35,7 @@ export default function PlaceCard({ homestay: h, isHighlighted, onMouseEnter, on
               className="w-full h-full object-cover saturate-[1.38] contrast-[1.10] brightness-[1.03] transition-transform duration-300 group-hover:scale-[1.06]"
               loading="lazy"
             />
+            <PhotoPlaceholder />
             <div className="absolute inset-0 bg-gradient-to-t from-black/[0.38] to-transparent to-45% pointer-events-none" />
             <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11.5px] font-semibold text-brand-700 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               View stay

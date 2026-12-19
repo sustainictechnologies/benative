@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { MapPin, Phone } from 'lucide-react'
 import type { HomestayWithCategories } from '@/types/blocks.types'
 import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
 
 interface Props {
   homestay: HomestayWithCategories
@@ -17,14 +18,17 @@ export default function HomestayCard({ homestay: h }: Props) {
       {/* Cover image — fixed 3:2 aspect ratio */}
       <div className="relative w-full aspect-[3/2] bg-stone-100 overflow-hidden">
         {h.cover_image_url ? (
-          <Image
-            src={supabaseImgUrl(h.cover_image_url, { width: 600, quality: 75 })}
-            alt={h.title}
-            fill
-            className="object-cover transition-transform duration-300 hover:scale-105"
-            sizes="(max-width: 640px) 50vw, (max-width: 1280px) 30vw, 20vw"
-            unoptimized
-          />
+          <>
+            <Image
+              src={supabaseImgUrl(h.cover_image_url, { width: 600, quality: 75 })}
+              alt={h.title}
+              fill
+              className="object-cover transition-transform duration-300 hover:scale-105"
+              sizes="(max-width: 640px) 50vw, (max-width: 1280px) 30vw, 20vw"
+              unoptimized
+            />
+            <PhotoPlaceholder />
+          </>
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-brand-100 to-stone-200 flex items-center justify-center">
             <MapPin size={24} className="text-brand-300" />

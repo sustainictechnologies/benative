@@ -9,6 +9,7 @@ import BeNativeLogo from '@/components/BeNativeLogo'
 import PageViewTracker from '@/components/PageViewTracker'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { SHOW_ORIGINAL_ON_ERROR } from '@/lib/supabase/imageUrl'
+import { FADE_OUT_PHOTO_PLACEHOLDERS } from '@/components/PhotoPlaceholder'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
@@ -28,6 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${inter.variable} ${inter.className} bg-white text-stone-900 antialiased flex flex-col min-h-screen`}>
         {/* First, so it is ready before any photo loads */}
         <script dangerouslySetInnerHTML={{ __html: SHOW_ORIGINAL_ON_ERROR }} />
+        <script dangerouslySetInnerHTML={{ __html: FADE_OUT_PHOTO_PLACEHOLDERS }} />
+        {/* Without scripts, photos show without the grey boxes */}
+        <noscript dangerouslySetInnerHTML={{ __html: '<style>[data-photo-placeholder]{display:none}</style>' }} />
 
         <header className="sticky top-0 z-[1000] bg-white/95 backdrop-blur-md border-b border-stone-100 shadow-sm">
           <div className="px-4 sm:px-6 h-16 flex items-end pb-2 gap-5">

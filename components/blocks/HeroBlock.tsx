@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import type { HeroBlockData } from '@/types/blocks.types'
 import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
 
 interface Props {
   data: HeroBlockData & { layout?: any }
@@ -21,6 +22,7 @@ export default function HeroBlock({ data, hostName, hideCover }: Props) {
             sizes="(max-width: 768px) 100vw, 768px"
             unoptimized
           />
+          <PhotoPlaceholder />
         </div>
       )}
       {data.tagline && (() => {

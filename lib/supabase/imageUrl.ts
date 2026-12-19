@@ -19,12 +19,29 @@ export function supabaseImgUrl(url: string | null | undefined, { width, quality 
   return `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=${quality}`
 }
 
+/**
+ * The same photo in several sizes, for an <img srcSet>: with `sizes` (how wide the photo shows), the browser picks
+ * the copy that fits the screen, so phones and computers each get what they need. Give copies that are already in
+ * use where possible: each new width and quality is one more copy for Vercel to make.
+ * Photos from other sites: undefined (their one address is used).
+ */
+export function supabaseImgSrcSet(url: string | null | undefined, copies: TransformOptions[]): string | undefined {
+  if (!url?.startsWith(PHOTOS)) return undefined
+  return copies
+    .map(copy => `${supabaseImgUrl(url, copy)} ${WIDTHS.find(allowed => allowed >= copy.width) ?? WIDTHS[WIDTHS.length - 1]}w`)
+    .join(', ')
+}
+
 /** Runs in the page: a smaller copy that fails to load is replaced by the original photo */
 export const SHOW_ORIGINAL_ON_ERROR = `document.addEventListener('error', function (e) {
   var img = e.target
-  if (img.tagName !== 'IMG' || img.src.indexOf('/_next/image?') < 0) return
-  var original = new URL(img.src).searchParams.get('url')
-  if (original) img.src = original
+  if (img.tagName !== 'IMG') return
+  var shown = img.currentSrc || img.src
+  if (shown.indexOf('/_next/image?') < 0) return
+  var original = new URL(shown).searchParams.get('url')
+  if (!original) return
+  img.removeAttribute('srcset')
+  img.src = original
 }, true)`
 
 /**

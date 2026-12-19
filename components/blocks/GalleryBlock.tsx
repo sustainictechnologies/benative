@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
-import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import { supabaseImgUrl, supabaseImgSrcSet } from '@/lib/supabase/imageUrl'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
 
 type Ratio = 'square' | 'landscape' | 'portrait'
 
@@ -22,6 +23,19 @@ interface Props {
 // Computer: the first photo large with up to four small ones beside it, "+N" on the last one shown.
 const SMALL_ON_PHONE    = 4
 const SMALL_ON_COMPUTER = 4
+
+// The sizes of each photo the browser can choose from, so each screen gets one that fits.
+// Big photo: 1200 for phones and most computers, 1600 for the sharpest screens (Macs). Nothing smaller, so it never
+// looks soft. Small photos: the same width and quality as copies already in use (the phone's small photos 400 at 70,
+// the computer's 640 at 75), so Vercel makes no new ones.
+const BIG_COPIES   = [{ width: 1200, quality: 80 }, { width: 1600, quality: 80 }]
+const SMALL_COPIES = [{ width: 400, quality: 70 }, { width: 640, quality: 75 }]
+
+// How wide a photo shows, for the browser to pick its size: on a computer, `part` of the page's content (1232 px at
+// most: max-w-7xl less its padding); on a phone, the whole width (the computer layout's photos never load there).
+const PAGE_WIDTH = 1232
+const photoSizes = (part: number) =>
+  `(min-width: 1280px) ${Math.round(PAGE_WIDTH * part)}px, (min-width: 640px) ${Math.round(100 * part)}vw, 100vw`
 
 export default function GalleryBlock({ data, title, place }: Props) {
   const photos: GalleryItem[] = data.items
@@ -114,19 +128,32 @@ export default function GalleryBlock({ data, title, place }: Props) {
   const deskHidden  = photos.length - 1 - SMALL_ON_COMPUTER
   // Two columns of small photos when there are three or four; with three, the last one runs along the bottom
   const deskColumns = deskSmall.length >= 3 ? 'grid-cols-[2fr_1fr_1fr]' : deskSmall.length > 0 ? 'grid-cols-[2fr_1fr]' : 'grid-cols-1'
+  // The big photo: half the width beside two columns of small photos, two thirds beside one, else all of it.
+  // The phone and computer layouts give it the same sizes, so the browser downloads it once.
+  const bigPhoto = {
+    src:    supabaseImgUrl(photos[0].url, BIG_COPIES[BIG_COPIES.length - 1]),
+    srcSet: supabaseImgSrcSet(photos[0].url, BIG_COPIES),
+    sizes:  photoSizes(deskSmall.length >= 3 ? 1 / 2 : deskSmall.length > 0 ? 2 / 3 : 1),
+  }
+  // A small photo on a computer: a quarter of the width beside two columns (half for the third of three), a third
+  // beside one
+  const smallPart = (i: number) => deskSmall.length >= 3 ? (deskSmall.length === 3 && i === 2 ? 1 / 2 : 1 / 4) : 1 / 3
 
   return (
     // One wrapper, so neither the hidden layout nor the lightbox picks up the page's spacing between blocks
     <div>
       {/* Phone */}
       <div className="sm:hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={supabaseImgUrl(photos[0].url, { width: 1600, quality: 80 })}
-          alt={altText(0)}
-          onClick={() => setSelected(0)}
-          className="w-full aspect-video object-cover rounded-lg cursor-pointer"
-        />
+        <div className="relative aspect-video rounded-lg overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            {...bigPhoto}
+            alt={altText(0)}
+            onClick={() => setSelected(0)}
+            className="w-full h-full object-cover cursor-pointer"
+          />
+          <PhotoPlaceholder />
+        </div>
         {phoneSmall.length > 0 && (
           <div className="grid grid-cols-4 gap-1.5 mt-1.5">
             {phoneSmall.map((photo, i) => (
@@ -139,6 +166,7 @@ export default function GalleryBlock({ data, title, place }: Props) {
                   onClick={() => setSelected(i + 1)}
                   className="w-full h-full object-cover cursor-pointer"
                 />
+                <PhotoPlaceholder />
                 {i === SMALL_ON_PHONE - 1 && phoneHidden > 0 && (
                   <button
                     type="button"
@@ -158,13 +186,16 @@ export default function GalleryBlock({ data, title, place }: Props) {
       {/* Computer */}
       <div className="hidden sm:block">
         <div className={`grid gap-1.5 h-[420px] grid-rows-2 ${deskColumns}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={supabaseImgUrl(photos[0].url, { width: 1600, quality: 80 })}
-            alt={altText(0)}
-            onClick={() => setSelected(0)}
-            className="w-full h-full row-span-2 object-cover rounded-lg cursor-pointer hover:opacity-95 transition-opacity"
-          />
+          <div className="relative min-h-0 row-span-2 rounded-lg overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              {...bigPhoto}
+              alt={altText(0)}
+              onClick={() => setSelected(0)}
+              className="w-full h-full object-cover cursor-pointer hover:opacity-95 transition-opacity"
+            />
+            <PhotoPlaceholder />
+          </div>
           {deskSmall.map((photo, i) => (
             <div
               key={i}
@@ -174,12 +205,15 @@ export default function GalleryBlock({ data, title, place }: Props) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={supabaseImgUrl(photo.url, { width: 600, quality: 75 })}
+                src={supabaseImgUrl(photo.url, SMALL_COPIES[SMALL_COPIES.length - 1])}
+                srcSet={supabaseImgSrcSet(photo.url, SMALL_COPIES)}
+                sizes={photoSizes(smallPart(i))}
                 alt={altText(i + 1)}
                 loading="lazy"
                 onClick={() => setSelected(i + 1)}
                 className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
               />
+              <PhotoPlaceholder />
               {i === SMALL_ON_COMPUTER - 1 && deskHidden > 0 && (
                 <button
                   type="button"

@@ -12,6 +12,15 @@
   }
 }
 
+/* The grey box over a photo while it loads (components/PhotoPlaceholder.tsx). The script in app/layout.tsx fades it
+   out when the photo has loaded; after 10 seconds it goes anyway, so a missed signal never hides a photo. */
+[data-photo-placeholder] {
+  animation: photo-placeholder-out 0.3s ease-out 10s forwards;
+}
+@keyframes photo-placeholder-out {
+  to { opacity: 0; }
+}
+
 /* Leaflet controls default to z-index 1000, same as the navbar — push them below */
 .leaflet-top,
 .leaflet-bottom {

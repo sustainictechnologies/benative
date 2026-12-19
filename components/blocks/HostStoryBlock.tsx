@@ -1,6 +1,9 @@
-import Image from 'next/image'
 import type { HostStoryBlockData } from '@/types/blocks.types'
-import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import { supabaseImgUrl, supabaseImgSrcSet } from '@/lib/supabase/imageUrl'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
+
+// The host photo's sizes: 400 wide (the copy used so far) or 640, for phones with sharp screens and zoomed-in photos
+const HOST_COPIES = [{ width: 400, quality: 85 }, { width: 640, quality: 85 }]
 
 // Legacy grid → pan conversion for records saved before the drag-crop update
 const LEGACY_PAN: Record<string, [number, number]> = {
@@ -57,15 +60,20 @@ export default function HostStoryBlock({ data }: Props) {
     <div className="overflow-hidden">
       {/* Image floated left — text wraps around it */}
       <div className="relative float-left w-32 h-40 md:w-48 md:h-56 mr-4 md:mr-6 mb-2 rounded-xl overflow-hidden">
-        <Image
-          src={supabaseImgUrl(data.host_image_url, { width: 400, quality: 85 })}
+        {/* The browser picks the copy that fits: the box is 128 px wide on phones and 192 px on computers, and the
+            zoom set in the builder enlarges the photo inside it */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={supabaseImgUrl(data.host_image_url, HOST_COPIES[0])}
+          srcSet={supabaseImgSrcSet(data.host_image_url, HOST_COPIES)}
+          sizes={`(min-width: 768px) ${Math.round(192 * zoom)}px, ${Math.round(128 * zoom)}px`}
           alt={data.host_image_description?.trim() || data.story_title || 'Host photo'}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, 192px"
-          unoptimized
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover"
           style={imgStyle}
         />
+        <PhotoPlaceholder />
       </div>
 
       {/* Text wraps around the float */}

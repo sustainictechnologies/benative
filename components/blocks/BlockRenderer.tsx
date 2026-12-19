@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
 import type { HomestayBlock } from '@/types/blocks.types'
 import HeroBlock from './HeroBlock'
 import ContactBlock from './ContactBlock'
@@ -72,6 +73,7 @@ function LayoutRenderer({ block }: { block: HomestayBlock }) {
               return (
                 <div key={cell.id} className="relative w-full aspect-video rounded-lg overflow-hidden">
                   <Image src={supabaseImgUrl(url, { width: 1200, quality: 80 })} alt="" fill className="object-cover" unoptimized />
+                  <PhotoPlaceholder />
                 </div>
               )
             }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { MapPin, Home, Compass, Sparkles } from 'lucide-react'
 import { SUB_CATEGORY_GROUPS } from '@/lib/subCategories'
+import PhotoPlaceholder from '@/components/PhotoPlaceholder'
 
 type MainCat = {
   key: string
@@ -43,6 +44,7 @@ export default function CategorySection({ imageMap = {} }: { imageMap?: Record<s
                 alt={cat.alt}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
+              <PhotoPlaceholder />
               <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/65" />
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                 <cat.icon size={32} className="text-white/90 drop-shadow-md" />
