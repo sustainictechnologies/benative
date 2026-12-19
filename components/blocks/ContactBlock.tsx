@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
-import { ShieldCheck, Lock, Phone, Mail, MapPin, Clock, MessageCircle, Globe, Navigation } from 'lucide-react'
+import { Lock, Phone, Mail, MapPin, Clock, MessageCircle, Globe, Navigation } from 'lucide-react'
 import { FaInstagram, FaFacebookF, FaYoutube } from 'react-icons/fa'
 import WhatsAppContactButton from '@/components/WhatsAppContactButton'
 import { telUrl, waUrl } from '@/lib/phoneLinks'
@@ -22,8 +21,6 @@ function shown(val: string | undefined | null, flag: boolean | undefined): val i
 }
 
 export default function ContactBlock({ data, hostName, phone, callingWindow, isLoggedIn, slug }: Props) {
-  const [accepted, setAccepted] = useState(false)
-
   const displayName    = data.host_name || hostName
   const waPhone        = (shown(data.whatsapp, data.whatsapp_show) ? data.whatsapp : null)
                       ?? (shown(data.phone, data.phone_show) ? data.phone : null)
@@ -75,31 +72,6 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
           >
             Login / Create Account
           </Link>
-        </div>
-      ) : !accepted ? (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={18} className="text-amber-600" />
-            <h3 className="font-semibold text-amber-900 text-sm">Community Code of Conduct</h3>
-          </div>
-          <ul className="text-xs text-amber-800 space-y-1 list-disc list-inside">
-            <li>Respect the host family's home, culture, and privacy.</li>
-            <li>No single-use plastic. Carry a reusable bottle.</li>
-            <li>Quiet hours after 10:00 PM. Early morning birding is welcome.</li>
-            <li>Traditional attire expected near temples and prayer areas.</li>
-            <li>Do not share the host's contact number publicly.</li>
-          </ul>
-          <label className="flex items-start gap-2.5 cursor-pointer mt-2">
-            <input
-              type="checkbox"
-              checked={accepted}
-              onChange={(e) => setAccepted(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded border-amber-400 text-brand-600 focus:ring-brand-500"
-            />
-            <span className="text-xs text-amber-900 font-medium">
-              I have read and agree to the BeNative community code of conduct.
-            </span>
-          </label>
         </div>
       ) : (
         <div className="space-y-4">
