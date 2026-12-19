@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Clock, Phone } from 'lucide-react'
-import { telUrl, waUrl } from '@/lib/phoneLinks'
+import { Clock } from 'lucide-react'
+import { waUrl } from '@/lib/phoneLinks'
 
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
@@ -15,14 +14,11 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
 interface Props {
   hostName: string
   phone: string          // for the WhatsApp chat
-  callPhone?: string     // shown and called under "Prefer to call?" (the WhatsApp number when not given)
   callingWindow?: string
 }
 
-export default function WhatsAppContactButton({ hostName, phone, callPhone, callingWindow }: Props) {
-  const [revealed, setRevealed] = useState(false)
-  const [showConfirm, setShowConfirm] = useState(false)
-
+// The host's numbers themselves are listed (tap to call) in the contact block below this box
+export default function WhatsAppContactButton({ hostName, phone, callingWindow }: Props) {
   const msgAvailability = `Hello ${hostName}, I found your homestay on BeNative and wanted to check availability.`
 
   return (
@@ -54,67 +50,6 @@ export default function WhatsAppContactButton({ hostName, phone, callPhone, call
           <span>Best time to reach: {callingWindow}</span>
         </div>
       )}
-
-      {/* Reveal number fallback */}
-      <div className="border-t border-green-100 pt-3">
-        {!showConfirm && !revealed && (
-          <button
-            onClick={() => setShowConfirm(true)}
-            className="text-xs text-stone-400 hover:text-stone-600 underline underline-offset-2 transition-colors"
-          >
-            Prefer to call? Reveal number
-          </button>
-        )}
-
-        {showConfirm && !revealed && (
-          <div className="flex items-center gap-3">
-            <p className="text-xs text-stone-500 flex-1">Use WhatsApp to keep the community safe. Still reveal?</p>
-            <button
-              onClick={() => { setRevealed(true); setShowConfirm(false) }}
-              className="text-xs font-semibold text-rose-500 hover:text-rose-700 shrink-0"
-            >
-              Yes
-            </button>
-            <button
-              onClick={() => setShowConfirm(false)}
-              className="text-xs text-stone-400 hover:text-stone-600 shrink-0"
-            >
-              Cancel
-            </button>
-          </div>
-        )}
-
-        {revealed && (
-          <RevealedNumber phone={callPhone || phone} onHide={() => setRevealed(false)} />
-        )}
-      </div>
-    </div>
-  )
-}
-
-// After the safety question: the full number and a button that opens the phone's dialer with it
-function RevealedNumber({ phone, onHide }: { phone: string; onHide: () => void }) {
-  const tel = telUrl(phone)
-  return (
-    <div className="flex items-center gap-3 flex-wrap">
-      {tel ? (
-        <a href={tel} className="text-sm font-mono tracking-wide text-stone-800 hover:text-green-700 transition-colors">
-          {phone}
-        </a>
-      ) : (
-        <span className="text-sm font-mono tracking-wide text-stone-800">{phone}</span>
-      )}
-      {tel && (
-        <a
-          href={tel}
-          className="inline-flex items-center gap-1.5 bg-green-500 hover:bg-green-600 active:bg-green-700 text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow-sm transition-colors"
-        >
-          <Phone size={13} /> Call host
-        </a>
-      )}
-      <button onClick={onHide} className="text-xs text-stone-300 hover:text-stone-500 transition-colors ml-auto">
-        Hide
-      </button>
     </div>
   )
 }

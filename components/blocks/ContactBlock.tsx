@@ -25,10 +25,6 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
   const waPhone        = (shown(data.whatsapp, data.whatsapp_show) ? data.whatsapp : null)
                       ?? (shown(data.phone, data.phone_show) ? data.phone : null)
                       ?? phone
-  // For calling: the phone number first, then WhatsApp
-  const callPhone      = (shown(data.phone, data.phone_show) ? data.phone : null)
-                      ?? (shown(data.whatsapp, data.whatsapp_show) ? data.whatsapp : null)
-                      ?? phone
   const displayWindow  = shown(data.calling_window, data.calling_window_show)
                         ? data.calling_window
                         : callingWindow
@@ -78,7 +74,6 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
           <WhatsAppContactButton
             hostName={displayName}
             phone={waPhone}
-            callPhone={callPhone}
             callingWindow={displayWindow}
           />
 
