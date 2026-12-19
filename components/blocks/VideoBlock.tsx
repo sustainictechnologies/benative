@@ -32,10 +32,13 @@ export default function VideoBlock({ videoId, caption }: Props) {
             className="absolute inset-0 w-full h-full group"
             onClick={() => setPlaying(true)}
           >
+            {/* Loaded only when the video comes near the screen: it sits lower down the page */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
               alt="Video thumbnail"
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors flex items-center justify-center">
