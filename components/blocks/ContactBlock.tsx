@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ShieldCheck, Lock, Phone, Mail, MapPin, Clock, MessageCircle, Globe, Navigation } from 'lucide-react'
 import { FaInstagram, FaFacebookF, FaYoutube } from 'react-icons/fa'
 import WhatsAppContactButton from '@/components/WhatsAppContactButton'
+import { telUrl, waUrl } from '@/lib/phoneLinks'
 import type { ContactBlockData } from '@/types/blocks.types'
 
 interface Props {
@@ -27,15 +28,20 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
   const waPhone        = (shown(data.whatsapp, data.whatsapp_show) ? data.whatsapp : null)
                       ?? (shown(data.phone, data.phone_show) ? data.phone : null)
                       ?? phone
+  // For calling: the phone number first, then WhatsApp
+  const callPhone      = (shown(data.phone, data.phone_show) ? data.phone : null)
+                      ?? (shown(data.whatsapp, data.whatsapp_show) ? data.whatsapp : null)
+                      ?? phone
   const displayWindow  = shown(data.calling_window, data.calling_window_show)
                         ? data.calling_window
                         : callingWindow
 
-  const contactItems: { Icon: React.ElementType; label: string }[] = []
-  if (shown(data.phone, data.phone_show))               contactItems.push({ Icon: Phone,         label: data.phone })
-  if (shown(data.whatsapp, data.whatsapp_show))         contactItems.push({ Icon: MessageCircle, label: data.whatsapp })
-  if (shown(data.alt_phone, data.alt_phone_show))       contactItems.push({ Icon: Phone,         label: `Alt: ${data.alt_phone}` })
-  if (shown(data.alt_whatsapp, data.alt_whatsapp_show)) contactItems.push({ Icon: MessageCircle, label: `Alt: ${data.alt_whatsapp}` })
+  // Phone numbers open the dialer when tapped; WhatsApp numbers open a WhatsApp chat
+  const contactItems: { Icon: React.ElementType; label: string; href?: string | null; newTab?: boolean }[] = []
+  if (shown(data.phone, data.phone_show))               contactItems.push({ Icon: Phone,         label: data.phone,                href: telUrl(data.phone) })
+  if (shown(data.whatsapp, data.whatsapp_show))         contactItems.push({ Icon: MessageCircle, label: data.whatsapp,             href: waUrl(data.whatsapp), newTab: true })
+  if (shown(data.alt_phone, data.alt_phone_show))       contactItems.push({ Icon: Phone,         label: `Alt: ${data.alt_phone}`,    href: telUrl(data.alt_phone) })
+  if (shown(data.alt_whatsapp, data.alt_whatsapp_show)) contactItems.push({ Icon: MessageCircle, label: `Alt: ${data.alt_whatsapp}`, href: waUrl(data.alt_whatsapp), newTab: true })
   if (shown(data.email, data.email_show))               contactItems.push({ Icon: Mail,          label: data.email })
   if (shown(data.address, data.address_show))           contactItems.push({ Icon: MapPin,        label: data.address })
   if (shown(data.calling_window, data.calling_window_show)) contactItems.push({ Icon: Clock,    label: `Best time: ${data.calling_window}` })
@@ -100,12 +106,23 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
           <WhatsAppContactButton
             hostName={displayName}
             phone={waPhone}
+            callPhone={callPhone}
             callingWindow={displayWindow}
           />
 
           {contactItems.length > 0 && (
             <div className="space-y-2 pt-1">
-              {contactItems.map(({ Icon, label }, i) => (
+              {contactItems.map(({ Icon, label, href, newTab }, i) => href ? (
+                <a
+                  key={i}
+                  href={href}
+                  {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="group flex items-start gap-2.5 text-sm text-brand-700 hover:text-brand-800 w-fit"
+                >
+                  <Icon size={14} className="text-brand-500 shrink-0 mt-0.5" />
+                  <span className="underline decoration-brand-200 underline-offset-2 group-hover:decoration-brand-500">{label}</span>
+                </a>
+              ) : (
                 <div key={i} className="flex items-start gap-2.5 text-sm text-stone-600">
                   <Icon size={14} className="text-stone-400 shrink-0 mt-0.5" />
                   <span>{label}</span>

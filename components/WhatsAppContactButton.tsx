@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Clock, Eye, EyeOff } from 'lucide-react'
+import { Clock, Phone } from 'lucide-react'
+import { telUrl, waUrl } from '@/lib/phoneLinks'
 
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
@@ -11,28 +12,14 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
   )
 }
 
-function formatPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '')
-  if (digits.startsWith('0')) return '91' + digits.slice(1)
-  if (digits.length === 10) return '91' + digits
-  return digits
-}
-
-function maskPhone(phone: string): string {
-  return phone.replace(/\d(?=\d{4})/g, '•')
-}
-
-function waUrl(phone: string, message: string) {
-  return `https://wa.me/${formatPhone(phone)}?text=${encodeURIComponent(message)}`
-}
-
 interface Props {
   hostName: string
-  phone: string
+  phone: string          // for the WhatsApp chat
+  callPhone?: string     // shown and called under "Prefer to call?" (the WhatsApp number when not given)
   callingWindow?: string
 }
 
-export default function WhatsAppContactButton({ hostName, phone, callingWindow }: Props) {
+export default function WhatsAppContactButton({ hostName, phone, callPhone, callingWindow }: Props) {
   const [revealed, setRevealed] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
 
@@ -51,7 +38,7 @@ export default function WhatsAppContactButton({ hostName, phone, callingWindow }
 
       {/* CTA */}
       <a
-        href={waUrl(phone, msgAvailability)}
+        href={waUrl(phone, msgAvailability) ?? undefined}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-3 w-full bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-semibold py-3 px-5 rounded-xl shadow-md shadow-green-200/60 transition-colors"
@@ -98,23 +85,33 @@ export default function WhatsAppContactButton({ hostName, phone, callingWindow }
         )}
 
         {revealed && (
-          <RevealedNumber phone={phone} onHide={() => setRevealed(false)} />
+          <RevealedNumber phone={callPhone || phone} onHide={() => setRevealed(false)} />
         )}
       </div>
     </div>
   )
 }
 
+// After the safety question: the full number and a button that opens the phone's dialer with it
 function RevealedNumber({ phone, onHide }: { phone: string; onHide: () => void }) {
-  const [show, setShow] = useState(false)
+  const tel = telUrl(phone)
   return (
-    <div className="flex items-center gap-3">
-      <span className={`text-sm font-mono tracking-wide ${show ? 'text-stone-800' : 'text-stone-400 select-none'}`}>
-        {show ? phone : maskPhone(phone)}
-      </span>
-      <button onClick={() => setShow(v => !v)} className="text-stone-400 hover:text-brand-600 transition-colors">
-        {show ? <EyeOff size={15} /> : <Eye size={15} />}
-      </button>
+    <div className="flex items-center gap-3 flex-wrap">
+      {tel ? (
+        <a href={tel} className="text-sm font-mono tracking-wide text-stone-800 hover:text-green-700 transition-colors">
+          {phone}
+        </a>
+      ) : (
+        <span className="text-sm font-mono tracking-wide text-stone-800">{phone}</span>
+      )}
+      {tel && (
+        <a
+          href={tel}
+          className="inline-flex items-center gap-1.5 bg-green-500 hover:bg-green-600 active:bg-green-700 text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow-sm transition-colors"
+        >
+          <Phone size={13} /> Call host
+        </a>
+      )}
       <button onClick={onHide} className="text-xs text-stone-300 hover:text-stone-500 transition-colors ml-auto">
         Hide
       </button>
