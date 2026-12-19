@@ -1,27 +1,35 @@
-type ResizeMode = 'cover' | 'contain' | 'fill'
-
 interface TransformOptions {
-  width?: number
+  width: number
   quality?: number
-  resize?: ResizeMode
 }
+
+// Keep the same as imageSizes + deviceSizes in next.config.mjs: any other width is refused
+const WIDTHS = [96, 400, 640, 1200, 1600]
+
+const PHOTOS = new URL('/storage/v1/object/public/', process.env.NEXT_PUBLIC_SUPABASE_URL).href
 
 /**
- * Returns the original Supabase storage URL unchanged.
- * Transform params are kept in the signature so they can be enabled later
- * when upgrading to a Supabase plan that supports image transformations.
+ * The address of a smaller copy of a stored photo, at least `width` wide (the photo's own size if that is
+ * smaller, 1600 at most). Photos from other sites are returned as they are.
+ * If a copy can't be made, the script in app/layout.tsx shows the original instead.
  */
-export function supabaseImgUrl(
-  url: string | null | undefined,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _options: TransformOptions = {}
-): string {
-  return url ?? ''
+export function supabaseImgUrl(url: string | null | undefined, { width, quality = 75 }: TransformOptions): string {
+  if (!url?.startsWith(PHOTOS)) return url ?? ''
+  const w = WIDTHS.find(allowed => allowed >= width) ?? WIDTHS[WIDTHS.length - 1]
+  return `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=${quality}`
 }
+
+/** Runs in the page: a smaller copy that fails to load is replaced by the original photo */
+export const SHOW_ORIGINAL_ON_ERROR = `document.addEventListener('error', function (e) {
+  var img = e.target
+  if (img.tagName !== 'IMG' || img.src.indexOf('/_next/image?') < 0) return
+  var original = new URL(img.src).searchParams.get('url')
+  if (original) img.src = original
+}, true)`
 
 /**
  * A small JPEG of a stored photo for link previews: WhatsApp and others can skip big or WebP photos.
- * Only these previews use Supabase's resizing; the pages keep showing the originals.
+ * Only these previews use Supabase's resizing; the pages use supabaseImgUrl above.
  */
 export function sharePreviewImgUrl(url: string): string {
   const storagePath = '/storage/v1/object/public/'

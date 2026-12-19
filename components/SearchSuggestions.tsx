@@ -95,7 +95,7 @@ export default function SearchSuggestions({ term, hits, place, onClose, linkFor,
                 <Link key={h.id} href={`/homestays/${h.slug}`} onClick={onClose} className={rowClass}>
                   {h.cover_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={supabaseImgUrl(h.cover_image_url)} alt="" loading="lazy" className="w-11 h-8 rounded-md object-cover shrink-0" />
+                    <img src={supabaseImgUrl(h.cover_image_url, { width: 96 })} alt="" loading="lazy" className="w-11 h-8 rounded-md object-cover shrink-0" />
                   ) : (
                     <span className="w-11 h-8 rounded-md bg-brand-50 text-brand-700 grid place-items-center shrink-0"><MapPin size={15} /></span>
                   )}

@@ -19,6 +19,7 @@ export default function HeroBlock({ data, hostName, hideCover }: Props) {
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 768px"
+            unoptimized
           />
         </div>
       )}

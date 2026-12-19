@@ -62,7 +62,7 @@ export default function GalleryBlock({ data, title, place }: Props) {
   const [drag, setDrag]         = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)   // no animation while the finger is down
 
-  const viewerUrl = (url: string) => supabaseImgUrl(url, { width: 1600, quality: 85, resize: 'contain' })
+  const viewerUrl = (url: string) => supabaseImgUrl(url, { width: 1600, quality: 85 })
 
   // The photos either side load in the background, so a swipe shows them straight away
   useEffect(() => {

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { MapPin, ArrowRight } from 'lucide-react'
 import type { HomestayWithCategories } from '@/types/blocks.types'
+import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
 
 interface Props {
   homestay: HomestayWithCategories
@@ -28,7 +29,7 @@ export default function PlaceCard({ homestay: h, isHighlighted, onMouseEnter, on
         {h.cover_image_url ? (
           <>
             <img
-              src={h.cover_image_url}
+              src={supabaseImgUrl(h.cover_image_url, { width: 640 })}
               alt={h.title}
               className="w-full h-full object-cover saturate-[1.38] contrast-[1.10] brightness-[1.03] transition-transform duration-300 group-hover:scale-[1.06]"
               loading="lazy"

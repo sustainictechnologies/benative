@@ -23,6 +23,7 @@ export default function HomestayCard({ homestay: h }: Props) {
             fill
             className="object-cover transition-transform duration-300 hover:scale-105"
             sizes="(max-width: 640px) 50vw, (max-width: 1280px) 30vw, 20vw"
+            unoptimized
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-brand-100 to-stone-200 flex items-center justify-center">
