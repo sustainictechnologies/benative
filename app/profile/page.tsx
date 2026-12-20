@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ProfileForm from './_components/ProfileForm'
-import { CalendarX } from 'lucide-react'
 import type { Metadata } from 'next'
 import { NO_INDEX } from '@/lib/site'
 
@@ -18,7 +17,7 @@ export default async function ProfilePage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('full_name, avatar_url')
+    .select('full_name, avatar_url, phone, birth_date')
     .eq('id', user.id)
     .single()
 
@@ -37,21 +36,9 @@ export default async function ProfilePage() {
           email={user.email ?? ''}
           initialName={profile?.full_name ?? ''}
           initialAvatarUrl={profile?.avatar_url ?? null}
+          initialPhone={profile?.phone ?? null}
+          initialBirthDate={profile?.birth_date ?? null}
         />
-
-        {/* Booking history */}
-        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-6">
-          <h2 className="text-base font-semibold text-stone-900 mb-5">Booking History</h2>
-          <div className="flex flex-col items-center justify-center py-10 gap-3">
-            <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center">
-              <CalendarX size={22} className="text-stone-300" />
-            </div>
-            <p className="text-sm font-medium text-stone-400">No bookings yet</p>
-            <p className="text-xs text-stone-300 text-center max-w-xs">
-              Once you book a homestay, your history will appear here.
-            </p>
-          </div>
-        </div>
 
       </div>
     </div>

@@ -5,17 +5,27 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Camera, Check, Loader2, User } from 'lucide-react'
+import { checkPhone, splitPhone } from '@/lib/countryCodes'
+import PhoneField from './PhoneField'
+import BirthdateField, { checkBirthdate, splitBirthdate } from './BirthdateField'
 
 interface Props {
   userId:          string
   email:           string
   initialName:     string
   initialAvatarUrl: string | null
+  initialPhone:     string | null   // with its country code, e.g. +919876543210
+  initialBirthDate: string | null   // e.g. 1992-08-14
 }
 
-export default function ProfileForm({ userId, email, initialName, initialAvatarUrl }: Props) {
+export default function ProfileForm({ userId, email, initialName, initialAvatarUrl, initialPhone, initialBirthDate }: Props) {
   const [name, setName]         = useState(initialName)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(initialAvatarUrl)
+  const [country, setCountry]   = useState(() => splitPhone(initialPhone).country)
+  const [phone, setPhone]       = useState(() => splitPhone(initialPhone).number)
+  const [birthdate, setBirthdate] = useState(() => splitBirthdate(initialBirthDate))
+  const [phoneError, setPhoneError] = useState<string>()
+  const [birthError, setBirthError] = useState<string>()
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving]     = useState(false)
   const [saved, setSaved]       = useState(false)
@@ -57,12 +67,19 @@ export default function ProfileForm({ userId, email, initialName, initialAvatarU
 
   async function handleSave() {
     if (!name.trim()) return
+    // Mobile number and birthdate are optional, but if given they must make sense
+    const checkedPhone = checkPhone(country, phone)
+    const checkedBirth = checkBirthdate(birthdate)
+    setPhoneError(checkedPhone.error)
+    setBirthError(checkedBirth.error)
+    if (checkedPhone.error || checkedBirth.error) return
+
     setSaving(true)
     setError(null)
     const supabase = createClient()
     const { error: updateError } = await supabase
       .from('profiles')
-      .update({ full_name: name.trim() })
+      .update({ full_name: name.trim(), phone: checkedPhone.phone, birth_date: checkedBirth.date })
       .eq('id', userId)
 
     if (updateError) {
@@ -144,6 +161,33 @@ export default function ProfileForm({ userId, email, initialName, initialAvatarU
           className="w-full border border-stone-100 rounded-xl px-4 py-2.5 text-sm text-stone-400 bg-stone-50 cursor-not-allowed"
         />
         <p className="text-[11px] text-stone-300 mt-1">Email cannot be changed</p>
+      </div>
+
+      {/* Mobile number (optional) */}
+      <div>
+        <label className="text-[11px] font-bold uppercase tracking-widest text-stone-400 mb-1.5 block">
+          Mobile Number <span className="normal-case tracking-normal font-normal text-stone-300">(optional)</span>
+        </label>
+        <PhoneField
+          country={country}
+          number={phone}
+          error={phoneError}
+          onCountryChange={c => { setCountry(c); setPhoneError(undefined) }}
+          onNumberChange={n => { setPhone(n); setPhoneError(undefined) }}
+          onEnter={handleSave}
+        />
+      </div>
+
+      {/* Birthdate (optional) */}
+      <div>
+        <label className="text-[11px] font-bold uppercase tracking-widest text-stone-400 mb-1.5 block">
+          Birthdate <span className="normal-case tracking-normal font-normal text-stone-300">(optional)</span>
+        </label>
+        <BirthdateField
+          value={birthdate}
+          error={birthError}
+          onChange={b => { setBirthdate(b); setBirthError(undefined) }}
+        />
       </div>
 
       {/* Error */}
