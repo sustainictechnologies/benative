@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MapPin, Home, Compass, Sparkles } from 'lucide-react'
 import { SUB_CATEGORY_GROUPS } from '@/lib/subCategories'
 import PhotoPlaceholder from '@/components/PhotoPlaceholder'
+import { unsplashSrcSet } from '@/lib/unsplashImg'
 
 type MainCat = {
   key: string
@@ -13,6 +14,11 @@ type MainCat = {
 
 // The category names come from the shared list, so they match the Discover page
 const labelOf = (key: string) => SUB_CATEGORY_GROUPS.find(group => group.key === key)?.label ?? ''
+
+// How wide each photo shows, so every screen gets an Unsplash width that fits it. The photos are 3:2 and fill
+// the tall 3:4 tiles (cropped at the sides), so each shows twice as wide as its tile.
+// Tile: 4 in a row on laptops (16 px gaps, page 1280 at most, 24 px each side below that), 2 in a row below.
+const PHOTO_SIZES = '(min-width: 1328px) 616px, (min-width: 1024px) calc(50vw - 48px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 48px)'
 
 // Same order as the Discover page (lib/subCategories.ts)
 const CATEGORIES: MainCat[] = [
@@ -40,6 +46,8 @@ export default function CategorySection({ imageMap = {} }: { imageMap?: Record<s
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                sizes={PHOTO_SIZES}
+                srcSet={unsplashSrcSet(imageMap[`cat_${cat.key}`] ?? cat.img, [400, 640])}
                 src={imageMap[`cat_${cat.key}`] ?? cat.img}
                 alt={cat.alt}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

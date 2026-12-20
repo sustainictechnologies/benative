@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import { supabaseImgUrl } from '@/lib/supabase/imageUrl'
 
 // Each slot shows the photo set for it in Admin (carousel_1 … carousel_5), else its photo here.
 // The first slot has no photo here: without one in Admin it is left out.
@@ -16,7 +17,10 @@ const FALLBACK_SLIDES: { src?: string; alt: string }[] = [
 export default function HeroCarousel({ imageMap = {} }: { imageMap?: Record<string, string> }) {
   const SLIDES = FALLBACK_SLIDES
     .map((s, i) => ({
-      src: imageMap[`carousel_${i + 1}`] ?? s.src,
+      // A photo uploaded in Admin shows as a Vercel copy at its full size (1600 at most), so Supabase doesn't send
+      // the original on every visit. One size for every screen: on phones the tall box shows the photo 2–3× wider
+      // than the screen, so they need it all. Photos from other sites (Unsplash) are used as they are.
+      src: imageMap[`carousel_${i + 1}`] ? supabaseImgUrl(imageMap[`carousel_${i + 1}`], { width: 1600, quality: 80 }) : s.src,
       alt: s.alt,
       external: !!(imageMap[`carousel_${i + 1}`]),
     }))

@@ -20,6 +20,7 @@ import { INDIA, toDiscoverCard } from '@/lib/discoverStays'
 import { SUB_CATEGORY_GROUPS, type SubCategory } from '@/lib/subCategories'
 import { searchHomestays, groupSuggestions, MIN_SEARCH_LENGTH, type SearchHit } from '@/lib/search'
 import SearchSuggestions from '@/components/SearchSuggestions'
+import { unsplashSrcSet } from '@/lib/unsplashImg'
 import { findPlace, insidePlace, namesPlace, distanceKm, type Place, type StayPoint } from '@/lib/places'
 import type { MapFocus } from './DiscoverMap'
 
@@ -100,6 +101,20 @@ const CATEGORIES: MainCat[] = SUB_CATEGORY_GROUPS.map(group => ({
   ...(MAIN_VISUALS[group.key] ?? { ...DEFAULT_VISUAL, subtitle: '' }),
   subCats: group.subCategories.map(sub => ({ ...sub, ...(SUB_VISUALS[sub.key] ?? DEFAULT_VISUAL) })),
 }))
+
+// How wide each category photo shows, so every screen gets an Unsplash width that fits it. The photos are 3:2 and
+// fill their box (cropped), so a box narrower than 3:2 shows the photo wider than the box: its height × 1.5.
+// Page 1280 at most, 24 px each side below that (16 on phones).
+const CAT_PHOTO_SIZES = {
+  // No category picked: 3:2 boxes, the photo fits exactly. 4 in a row on laptops, 3 on tablets, 2 on phones; 12 px gaps.
+  grid:     '(min-width: 1328px) 311px, (min-width: 1024px) calc(25vw - 21px), (min-width: 640px) calc(33.3vw - 24px), calc(50vw - 22px)',
+  // A category picked: its box is wide (half the row; the whole row on phones), so the photo shows as wide as the box
+  picked:   '(min-width: 1328px) 622px, (min-width: 640px) calc(50vw - 42px), calc(100vw - 32px)',
+  // The other three: narrow boxes 240 px high on laptops, 208 on tablets, 96 on phones
+  unpicked: '(min-width: 1024px) 360px, (min-width: 640px) 312px, 144px',
+}
+// sizes and srcSet come before src: Safari can start loading src before it reads them
+const catPhoto = (url: string) => ({ srcSet: unsplashSrcSet(url, [400, 640]), src: url })
 
 const DiscoverMap = dynamic(() => import('./DiscoverMap'), {
   ssr: false,
@@ -485,7 +500,8 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={imageMap[`cat_${cat.key}`] ?? cat.img}
+                    sizes={CAT_PHOTO_SIZES.grid}
+                    {...catPhoto(imageMap[`cat_${cat.key}`] ?? cat.img)}
                     alt={cat.alt}
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
@@ -523,7 +539,8 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={imageMap[`cat_${cat.key}`] ?? cat.img}
+                        sizes={isSelected ? CAT_PHOTO_SIZES.picked : CAT_PHOTO_SIZES.unpicked}
+                        {...catPhoto(imageMap[`cat_${cat.key}`] ?? cat.img)}
                         alt={cat.alt}
                         className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${
                           isSelected ? '' : 'group-hover:scale-[1.03]'
