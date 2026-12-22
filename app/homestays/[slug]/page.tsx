@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import BlockRenderer from '@/components/blocks/BlockRenderer'
 import ReviewSection from '@/components/reviews/ReviewSection'
 import ShareButton from '@/components/ShareButton'
+import FavoriteButton from '@/components/FavoriteButton'
 import type { HomestayBlock } from '@/types/blocks.types'
 import { SUB_CATEGORY_GROUPS } from '@/lib/subCategories'
 import { sharePreviewImgUrl } from '@/lib/supabase/imageUrl'
@@ -226,12 +227,15 @@ export default async function HomestayPage({ params }: Props) {
         {/* The tags have their own block, below the gallery unless placed elsewhere in the builder */}
         <div className="flex items-start justify-between gap-3 mb-2">
           <h1 className="text-3xl font-bold text-stone-900 min-w-0">{homestay.title}</h1>
-          <ShareButton
-            title={homestay.title}
-            place={`${homestay.village_name}, ${homestay.location_district}`}
-            slug={params.slug}
-            isHost={isHost}
-          />
+          <div className="flex items-center gap-2 shrink-0">
+            <FavoriteButton homestayId={homestay.id} homestayName={homestay.title} variant="page" />
+            <ShareButton
+              title={homestay.title}
+              place={`${homestay.village_name}, ${homestay.location_district}`}
+              slug={params.slug}
+              isHost={isHost}
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500">

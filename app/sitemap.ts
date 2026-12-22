@@ -5,8 +5,8 @@ import { SITE_URL } from '@/lib/site'
 // Rebuilt at most once an hour, so a newly launched homestay appears without a deploy
 export const revalidate = 3600
 
-// Public pages only. Left out: sign-in, profile, host dashboard, admin, previews, launch pages,
-// and the Blog and Favourites pages while they only say "Coming Soon".
+// Public pages only. Left out: sign-in, profile, favourites, host dashboard, admin, previews, launch pages,
+// and the Blog page while it only says "Coming Soon".
 const STATIC_PAGES: { path: string; changeFrequency: 'daily' | 'weekly' | 'monthly'; priority: number }[] = [
   { path: '/',               changeFrequency: 'daily',   priority: 1 },
   { path: '/discover',       changeFrequency: 'daily',   priority: 0.9 },
