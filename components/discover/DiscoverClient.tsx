@@ -454,12 +454,15 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
   const locationLabel = useMemo(() => {
     // A place search names its area above the list instead
     if (shown.length === 0 || activePlace) return undefined
-    const counts: Record<string, number> = {}
-    shown.forEach(h => {
-      if (h.location_district) counts[h.location_district] = (counts[h.location_district] ?? 0) + 1
-    })
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]
-    return top ? `${top[0]} district` : undefined
+    // Named only when every stay shown is in the same place; stays spread over several places (or one
+    // without a place) show no line. The field mostly holds a taluka or town, so no word "district".
+    const places = new Map<string, string>()   // lower case → as written on the first stay
+    for (const h of shown) {
+      const place = h.location_district?.trim() ?? ''
+      if (!place) return undefined
+      if (!places.has(place.toLowerCase())) places.set(place.toLowerCase(), place)
+    }
+    return places.size === 1 ? Array.from(places.values())[0] : undefined
   }, [shown, activePlace])
 
   const totalActiveFilters =
