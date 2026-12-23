@@ -11,6 +11,7 @@ import { sharePreviewImgUrl } from '@/lib/supabase/imageUrl'
 import { MapPin, Globe2, Clock, Eye } from 'lucide-react'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/JsonLd'
+import HomestayViewTracker from '@/components/HomestayViewTracker'
 import { pageMetadata, SITE_URL } from '@/lib/site'
 import { autoSeoTitle, autoSeoDescription, joinPlace } from '@/lib/homestaySeo'
 import { withCoverFirst } from '@/lib/galleryWithCover'
@@ -222,6 +223,7 @@ export default async function HomestayPage({ params }: Props) {
     <article className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-2">
       <JsonLd data={breadcrumbs} />
       <JsonLd data={lodging} />
+      <HomestayViewTracker id={homestay.id} name={homestay.title} district={homestay.location_district} village={homestay.village_name} />
       {/* Header */}
       <div className="mb-5">
         {/* The tags have their own block, below the gallery unless placed elsewhere in the builder */}

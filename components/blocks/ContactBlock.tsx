@@ -29,13 +29,14 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
                         ? data.calling_window
                         : callingWindow
 
-  // Phone numbers open the dialer when tapped; WhatsApp numbers open a WhatsApp chat
-  const contactItems: { Icon: React.ElementType; label: string; href?: string | null; newTab?: boolean }[] = []
-  if (shown(data.phone, data.phone_show))               contactItems.push({ Icon: Phone,         label: data.phone,                href: telUrl(data.phone) })
-  if (shown(data.whatsapp, data.whatsapp_show))         contactItems.push({ Icon: MessageCircle, label: data.whatsapp,             href: waUrl(data.whatsapp), newTab: true })
-  if (shown(data.alt_phone, data.alt_phone_show))       contactItems.push({ Icon: Phone,         label: `Alt: ${data.alt_phone}`,    href: telUrl(data.alt_phone) })
-  if (shown(data.alt_whatsapp, data.alt_whatsapp_show)) contactItems.push({ Icon: MessageCircle, label: `Alt: ${data.alt_whatsapp}`, href: waUrl(data.alt_whatsapp), newTab: true })
-  if (shown(data.email, data.email_show))               contactItems.push({ Icon: Mail,          label: data.email })
+  // Phone numbers open the dialer when tapped, WhatsApp numbers a WhatsApp chat, the email the mail app.
+  // `position` tells Google Analytics which link was tapped (lib/analytics.ts).
+  const contactItems: { Icon: React.ElementType; label: string; href?: string | null; newTab?: boolean; position?: string }[] = []
+  if (shown(data.phone, data.phone_show))               contactItems.push({ Icon: Phone,         label: data.phone,                href: telUrl(data.phone),         position: 'contact_list' })
+  if (shown(data.whatsapp, data.whatsapp_show))         contactItems.push({ Icon: MessageCircle, label: data.whatsapp,             href: waUrl(data.whatsapp),       position: 'contact_list', newTab: true })
+  if (shown(data.alt_phone, data.alt_phone_show))       contactItems.push({ Icon: Phone,         label: `Alt: ${data.alt_phone}`,    href: telUrl(data.alt_phone),     position: 'contact_list_alt' })
+  if (shown(data.alt_whatsapp, data.alt_whatsapp_show)) contactItems.push({ Icon: MessageCircle, label: `Alt: ${data.alt_whatsapp}`, href: waUrl(data.alt_whatsapp), position: 'contact_list_alt', newTab: true })
+  if (shown(data.email, data.email_show))               contactItems.push({ Icon: Mail,          label: data.email,                href: `mailto:${data.email.trim()}`, position: 'contact_list' })
   if (shown(data.address, data.address_show))           contactItems.push({ Icon: MapPin,        label: data.address })
   if (shown(data.calling_window, data.calling_window_show)) contactItems.push({ Icon: Clock,    label: `Best time: ${data.calling_window}` })
 
@@ -79,10 +80,11 @@ export default function ContactBlock({ data, hostName, phone, callingWindow, isL
 
           {contactItems.length > 0 && (
             <div className="space-y-2 pt-1">
-              {contactItems.map(({ Icon, label, href, newTab }, i) => href ? (
+              {contactItems.map(({ Icon, label, href, newTab, position }, i) => href ? (
                 <a
                   key={i}
                   href={href}
+                  data-link-position={position}
                   {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   className="group flex items-start gap-2.5 text-sm text-brand-700 hover:text-brand-800 w-fit"
                 >

@@ -7,6 +7,8 @@ import NavLinks from '@/components/NavLinks'
 import UserButton from '@/components/UserButton'
 import BeNativeLogo from '@/components/BeNativeLogo'
 import PageViewTracker from '@/components/PageViewTracker'
+import GoogleAnalytics from '@/components/GoogleAnalytics'
+import CookieChoicesButton from '@/components/CookieChoicesButton'
 import { SITE_URL, SITE_NAME } from '@/lib/site'
 import { SHOW_ORIGINAL_ON_ERROR } from '@/lib/supabase/imageUrl'
 import { FADE_OUT_PHOTO_PLACEHOLDERS } from '@/components/PhotoPlaceholder'
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
 
         <PageViewTracker />
+        <GoogleAnalytics />
         <main className="flex-1">{children}</main>
 
         <footer className="bg-stone-900 text-stone-400">
@@ -134,6 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-6 flex flex-wrap items-center gap-x-4 gap-y-1">
             <p className="text-xs text-stone-600">© 2026 BeNative</p>
             <Link href="/privacy" className="text-xs hover:text-white transition-colors">Privacy Policy</Link>
+            <CookieChoicesButton />
           </div>
         </footer>
 

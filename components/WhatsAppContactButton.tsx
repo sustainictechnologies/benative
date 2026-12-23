@@ -32,9 +32,10 @@ export default function WhatsAppContactButton({ hostName, phone, callingWindow }
         </div>
       </div>
 
-      {/* CTA */}
+      {/* CTA. data-link-position tells Google Analytics which link was tapped (lib/analytics.ts). */}
       <a
         href={waUrl(phone, msgAvailability) ?? undefined}
+        data-link-position="chat_button"
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-3 w-full bg-green-500 hover:bg-green-600 active:bg-green-700 text-white font-semibold py-3 px-5 rounded-xl shadow-md shadow-green-200/60 transition-colors"

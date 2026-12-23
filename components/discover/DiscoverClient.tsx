@@ -21,6 +21,8 @@ import { SUB_CATEGORY_GROUPS, type SubCategory } from '@/lib/subCategories'
 import { searchHomestays, groupSuggestions, MIN_SEARCH_LENGTH, type SearchHit } from '@/lib/search'
 import SearchSuggestions from '@/components/SearchSuggestions'
 import { unsplashSrcSet } from '@/lib/unsplashImg'
+import { FACILITIES } from '@/lib/facilities'
+import { trackFilter, trackSearch } from '@/lib/analytics'
 import { findPlace, insidePlace, namesPlace, distanceKm, type Place, type StayPoint } from '@/lib/places'
 import type { MapFocus } from './DiscoverMap'
 
@@ -150,6 +152,10 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
   const [placeChecked, setPlaceChecked] = useState<string | null>(null)   // the words last looked up as a place
   const searchTerm = searchText.trim()
   const searching  = searchTerm.length >= MIN_SEARCH_LENGTH
+  // The words the visitor pressed Search for or picked from the suggestions (words from the homepage count
+  // as that), and the words last sent to Google Analytics
+  const [searchChosen, setSearchChosen] = useState<string | null>(initialSearch?.trim() || null)
+  const searchSent = useRef<string | null>(null)
 
   // Where every live homestay is, read once, at the first search: when small places share a name,
   // the one nearest a homestay is meant
@@ -222,16 +228,39 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
     }
     setSelectedCatKey(cat.key)
     setSelectedSubCat(null)
+    trackFilter('category', cat.label)
   }
 
+  // A category picked on the homepage opens Discover with it chosen: counted once, like a click here
+  const initialCatCounted = useRef(false)
+  useEffect(() => {
+    if (initialCatCounted.current) return
+    initialCatCounted.current = true
+    const cat = CATEGORIES.find(c => c.key === initialCatKey)
+    if (cat) trackFilter('category', cat.label)
+  }, [initialCatKey])
+
   function handleSubCatClick(sub: SubCat) {
+    if (selectedSubCat?.key !== sub.key) trackFilter('sub_category', sub.label)
     setSelectedSubCat(sub)
     setTimeout(() => splitRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
 
+  // Apply filters (phones and computers). Each facility or language newly ticked is counted.
+  function applyPracticalFilters(next: PracticalFilters) {
+    for (const slug of next.practicalSlugs) {
+      if (!practicalFilters.practicalSlugs.includes(slug)) trackFilter('facility', FACILITIES.find(f => f.slug === slug)?.label ?? slug)
+    }
+    for (const lang of next.languages) {
+      if (!practicalFilters.languages.includes(lang)) trackFilter('language', lang)
+    }
+    setPracticalFilters(next)
+  }
+
   // Search, or a chosen suggestion: closes the suggestions and the phone keyboard and shows the results
-  // (the list already follows the typing)
-  function showResults() {
+  // (the list already follows the typing). `words`: what was searched, for Google Analytics.
+  function showResults(words: string) {
+    setSearchChosen(words)
     setSuggestOpen(false)
     ;(document.activeElement as HTMLElement | null)?.blur()
     splitRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -382,6 +411,20 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
   }, [placeView, searchIds, homestays])
   const busy = isLoading || searchBusy
 
+  // ── Google Analytics: one search_homestay event per search, once its stays are on the screen ──
+  // Sent at once for words searched or picked, otherwise after 2 seconds without typing.
+  // The same words are not sent twice in a row.
+  const searchSettled = searching && !busy && placeChecked === searchTerm
+  useEffect(() => {
+    if (!searchSettled) return
+    const words = searchTerm.toLowerCase()
+    if (words === searchSent.current) return
+    const send = () => { searchSent.current = words; trackSearch(words, shown.length) }
+    if (searchChosen?.toLowerCase() === words) { send(); return }
+    const timer = setTimeout(send, 2000)
+    return () => clearTimeout(timer)
+  }, [searchSettled, searchTerm, searchChosen, shown.length])
+
   // Where the map looks: the searched place (and the nearest stays, if none are inside),
   // or the stays a word search found. Nothing while not searching.
   const mapFocus = useMemo<MapFocus | null>(() => {
@@ -434,7 +477,7 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
         <div ref={searchBoxRef} className="max-w-7xl mx-auto relative z-[600]">
           <form
             role="search"
-            onSubmit={e => { e.preventDefault(); showResults() }}
+            onSubmit={e => { e.preventDefault(); showResults(searchTerm) }}
             className="flex items-center gap-3 rounded-full border border-stone-300 bg-white pl-5 pr-1.5 py-1.5 focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-50 transition-shadow"
           >
             <Search size={20} className="text-stone-500 shrink-0" aria-hidden />
@@ -478,8 +521,9 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
               place={activePlace && placeView?.inside.length && !busy
                 ? { where: `${activePlace.outline ? 'in' : 'near'} ${activePlace.label}`, count: placeView.inside.length }
                 : null}
-              onClose={() => setSuggestOpen(false)}
-              onSearch={q => { setSearchText(q); showResults() }}
+              // Called on every choice: a homestay picked opens its page, with these words as its search
+              onClose={() => { setSuggestOpen(false); setSearchChosen(searchTerm) }}
+              onSearch={q => { setSearchText(q); showResults(q.trim()) }}
             />
           )}
         </div>
@@ -652,7 +696,7 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
             <FiltersPanel
               filters={practicalFilters}
               availableLanguages={availableLanguages}
-              onApply={next => { setPracticalFilters(next); setMobileFiltersOpen(false) }}
+              onApply={next => { applyPracticalFilters(next); setMobileFiltersOpen(false) }}
             />
           </div>
         )}
@@ -663,7 +707,7 @@ export default function DiscoverClient({ initialIntentSlug: _, initialCatKey, in
         <PracticalFiltersDrawer
           filters={practicalFilters}
           availableLanguages={availableLanguages}
-          onChange={setPracticalFilters}
+          onChange={applyPracticalFilters}
           filteredCount={shown.length}
           locationLabel={locationLabel}
           totalActiveFilters={totalActiveFilters}

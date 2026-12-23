@@ -14,7 +14,7 @@ export interface PolicySection {
   closing?:    string[]
 }
 
-export const PRIVACY_UPDATED = '19 October 2026'
+export const PRIVACY_UPDATED = '21 December 2026'
 
 export const PRIVACY_INTRO = `This page explains what information BeNative collects when you use our website, why we collect it and what choices you have. We have tried to keep it short and plain.`
 
@@ -39,6 +39,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       `When you ask to list your homestay: the host's name, phone number and email address, the address and location of the home, the type of stay, the number of rooms, your description and the link to your photos.`,
       `When you recommend a homestay: your name, phone number and email address, and the homestay's name, address, host name and host contact that you give us.`,
       `When you browse: the pages you visit, the page you came from and the type of browser you use. We use this to count visits. If you are signed in, the pages you visit are linked to your account, so we can see which homestays our members are interested in.`,
+      `Through Google Analytics: which pages and homestays visitors look at, what they search for on Discover, which filters they use and when they tap a host's phone, WhatsApp or email link. Google also records the type of browser and device you use, your rough location (worked out from your internet address) and the page you came from. We never send Google your name, email address or phone number, or a host's contact details. Until you accept analytics cookies, Google gets only counts without cookies.`,
     ],
   },
   {
@@ -67,7 +68,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   {
     heading: `Cookies`,
     paragraphs: [
-      `We use cookies to keep you signed in. A video you choose to play may set cookies from YouTube. If we start showing ads from an advertising service such as Google, that service may also use cookies to choose which ads to show. We will update this page before that starts, and explain how to turn off personalised ads.`,
+      `We use cookies to keep you signed in. If you accept analytics cookies in the banner, Google Analytics sets its own cookies, which let it recognise your browser when you come back. If you decline, it sets none. A video you choose to play may set cookies from YouTube. If we start showing ads from an advertising service such as Google, that service may also use cookies to choose which ads to show. We will update this page before that starts, and explain how to turn off personalised ads.`,
     ],
   },
   {
@@ -80,6 +81,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     heading: `Your choices`,
     points: [
       `You can see and change your name and photo on your profile page.`,
+      `You can accept or decline analytics cookies in the banner, and change your choice at any time with "Cookie choices" at the bottom of every page.`,
       `You can ask us for a copy of the information we hold about you.`,
       `You can ask us to correct or delete your information, or to close your account.`,
     ],
