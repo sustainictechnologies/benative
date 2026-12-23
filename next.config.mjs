@@ -14,6 +14,13 @@ const nextConfig = {
     deviceSizes: [400, 640, 1200, 1600],
     minimumCacheTTL: 60 * 60 * 24 * 31,   // keep each copy 31 days
   },
+  // Homestays whose address was renamed: Google and old shared links go to the current page (301, permanent)
+  async redirects() {
+    return [
+      { source: '/homestays/aranya-home-stay',         destination: '/homestays/aranya-homestay',         statusCode: 301 },
+      { source: '/homestays/nisarga-mani-jungle-camp', destination: '/homestays/nisargs-mani-jungle-camp', statusCode: 301 },
+    ]
+  },
 }
 
 export default nextConfig

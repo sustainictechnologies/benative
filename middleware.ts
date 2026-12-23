@@ -49,14 +49,47 @@ export async function middleware(request: NextRequest) {
     }
   )
 
+  // A homestay page: does it exist and is it live? Asked at the same time as the session check below.
+  const homestaySlug = pathname.match(/^\/homestays\/([^/]+)\/?$/)?.[1]
+  const homestayCheck = homestaySlug ? homestayIsMissing(homestaySlug) : Promise.resolve(false)
+
   // Refreshes the session token so it doesn't expire during the user's visit. If Supabase is slow,
   // the page opens anyway after a few seconds instead of timing out; the page checks the session itself.
-  await Promise.race([
-    supabase.auth.getUser().catch(() => null),
-    new Promise((resolve) => setTimeout(resolve, SESSION_CHECK_LIMIT_MS)),
+  const [, missing] = await Promise.all([
+    Promise.race([
+      supabase.auth.getUser().catch(() => null),
+      new Promise((resolve) => setTimeout(resolve, SESSION_CHECK_LIMIT_MS)),
+    ]),
+    homestayCheck,
   ])
 
+  // No such homestay, or a draft: the "page not found" page with a real 404 status. The homestay page
+  // itself cannot set it: loading.tsx makes it start sending (as 200) before it knows.
+  if (missing) {
+    return NextResponse.rewrite(new URL('/homestay-not-found', request.url), { status: 404 })
+  }
+
   return supabaseResponse
+}
+
+// True only when the database says so: no homestay with this address, or a draft (latitude 0). Read as
+// a signed-out visitor, like the sitemap. If the database cannot be reached in time, the page opens as usual.
+async function homestayIsMissing(slugInAddress: string): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) return false
+  try {
+    const slug = decodeURIComponent(slugInAddress)   // throws on a broken %-code: the page then handles it
+    const res = await fetch(
+      `${url}/rest/v1/homestays?select=latitude&slug=eq.${encodeURIComponent(slug)}&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(SESSION_CHECK_LIMIT_MS) },
+    )
+    if (!res.ok) return false
+    const rows = (await res.json()) as { latitude: number | null }[]
+    return rows.length === 0 || rows[0].latitude === 0
+  } catch {
+    return false
+  }
 }
 
 export const config = {

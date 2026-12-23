@@ -79,7 +79,7 @@ async function getSeo(slug: string): Promise<{ seo_title: string | null; seo_des
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [data, seo] = await Promise.all([getHomestay(params.slug), getSeo(params.slug)])
-  // A draft (latitude 0) has no public page
+  // A draft (latitude 0) has no public page. The real 404 status for these is set in middleware.ts.
   if (!data || data.latitude === 0) return { robots: { index: false, follow: false } }
 
   const place = placeName(data)
