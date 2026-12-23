@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Block printing: a carved wooden block with a knob, stamping flowers on cloth -->
+  <defs>
+    <g id="bp-flower">
+      <circle cx="0" cy="-3.3" r="2.5" fill="#B83227"/><circle cx="3.3" cy="0" r="2.5" fill="#B83227"/>
+      <circle cx="0" cy="3.3" r="2.5" fill="#B83227"/><circle cx="-3.3" cy="0" r="2.5" fill="#B83227"/>
+      <circle cx="0" cy="0" r="1.5" fill="#F6C343"/>
+    </g>
+  </defs>
+  <!-- cloth -->
+  <rect x="2" y="34" width="60" height="28" rx="4" fill="#F7EBD3"/>
+  <path d="M2 38 H62" stroke="#E6D3AE" stroke-width="1"/>
+  <!-- printed rows; one spot under the block is still empty -->
+  <use href="#bp-flower" x="10" y="46"/><use href="#bp-flower" x="23" y="46"/>
+  <use href="#bp-flower" x="49" y="46"/>
+  <use href="#bp-flower" x="16.5" y="56"/><use href="#bp-flower" x="29.5" y="56"/><use href="#bp-flower" x="42.5" y="56"/><use href="#bp-flower" x="55.5" y="56"/>
+  <ellipse cx="36" cy="46" rx="7" ry="2.2" fill="#000000" opacity=".1"/>
+  <!-- the block -->
+  <path d="M22 17 L27 12 L55 12 L50 17 Z" fill="#C98A4B"/>
+  <path d="M50 17 L55 12 L55 25 L50 30 Z" fill="#7A4A1E"/>
+  <rect x="22" y="17" width="28" height="13" rx="1.5" fill="#A8703A"/>
+  <path d="M25 21 H47 M25 25 H47" stroke="#8B5A2B" stroke-width="1" opacity=".6"/>
+  <rect x="22" y="29.5" width="28" height="3.5" rx="1" fill="#B83227"/>
+  <!-- knob -->
+  <rect x="34" y="2" width="9" height="13" rx="4.5" fill="#8B5A2B"/>
+  <ellipse cx="38.5" cy="3.6" rx="4.5" ry="1.8" fill="#A8703A"/>
+</svg>

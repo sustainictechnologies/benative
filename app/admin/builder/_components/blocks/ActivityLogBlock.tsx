@@ -33,12 +33,27 @@ const fromRow = (d: CustomActivityRow): ActivityItem => ({
 
 const DEFAULT_IDS = ['birding', 'farm', 'monsoon']
 
-const EMOJI_OPTIONS = [
-  '🌿','🌾','🌲','🌳','🌴','🍃','🌺','🌸','🌻','🌼',
-  '🦜','🦋','🐝','🐠','🐟','🦅','🦚','🐘','🦁','🐆',
-  '🏕️','🏔️','🗻','🌋','🏞️','🏖️','🌊','🌅','⛺','🛶',
-  '🎣','🚴','🥾','🧘','🏹','🎨','🎭','🎊','🔥','⭐',
-  '🍛','🫖','🌙','☀️','🌧️','❄️','🎯','🏺','📷','🎵',
+// The emoji to pick from, in groups. Each emoji is in one group only.
+const EMOJI_GROUPS: { name: string; emoji: string[] }[] = [
+  { name: 'Art & crafts',        emoji: ['🎨','🖌️','🖍️','🖼️','🏺','🧵','🧶','🧺','✂️','🪔','🕯️','📿','🥻','🪁'] },
+  { name: 'Music & dance',       emoji: ['🎵','🎶','🎼','🥁','🎷','🎺','🎸','🪕','🎻','🎹','🎤','🔔','💃','🕺'] },
+  { name: 'Culture & festivals', emoji: ['🎭','🎊','🎉','🎆','🎇','🏮','🛕','🕌','⛪','🕉️','🙏','🎪','🏛️','📜','📖'] },
+  { name: 'Food & farm',         emoji: ['🍛','🍚','🍲','🥘','🍳','🥥','🥭','🍌','🍍','🍉','🌶️','🧄','🥜','🍯','🥛','☕','🍵','🌾','🌽','🥕','🍆','🥔','🚜','🐄','🐃','🐐','🐓'] },
+  { name: 'Nature',              emoji: ['🌿','🌱','🌲','🌳','🌴','🍃','🍂','🍁','🌵','🍄','🌺','🌸','🌻','🌼','🌷','🏞️','🏔️','⛰️','🗻','🌋','🏕️','⛺','🏖️','🏝️','🌊','💧','🌅','🌄'] },
+  { name: 'Animals & birds',     emoji: ['🦜','🦚','🦅','🦉','🐦','🦢','🦩','🕊️','🦆','🐝','🦋','🐞','🦎','🐍','🐢','🐸','🐊','🐘','🐅','🐆','🦁','🐒','🦌','🐗','🐿️','🦇','🐠','🐟','🐬','🦀','🐚'] },
+  { name: 'Water & adventure',   emoji: ['🛶','🚣','🏊','🤿','🏄','⛵','🚤','🎣','🥾','🧗','🚴','🚵','🏃','🏇','🏹','🎯','🪂','🧭','🔦','🗺️','🛺','🚙','🏍️','🚂'] },
+  { name: 'Wellness',            emoji: ['🧘','💆','🛀','♨️','🛏️','💤'] },
+  { name: 'Sky & weather',       emoji: ['☀️','🌤️','⛅','🌧️','⛈️','🌈','❄️','🌙','🌕','🌟','⭐','✨','🌠','🌌','🔭','🔥'] },
+  { name: 'Games & more',        emoji: ['🏏','⚽','🏐','🏸','🏓','🎲','♟️','🎳','🤸','📷','📸','🎥','📚','🏡'] },
+]
+
+// Drawn icons for crafts that have no emoji (files in public/activity-icons)
+const DRAWN_ICONS: { name: string; url: string }[] = [
+  { name: 'String puppet',    url: '/activity-icons/string-puppet.svg' },
+  { name: 'Warli painting',   url: '/activity-icons/warli-painting.svg' },
+  { name: 'Handloom weaving', url: '/activity-icons/handloom-weaving.svg' },
+  { name: 'Shadow puppets',   url: '/activity-icons/shadow-puppets.svg' },
+  { name: 'Block printing',   url: '/activity-icons/block-printing.svg' },
 ]
 
 const NEW_ACTIVITY: ActivityFields = { label: '', emoji: '🎯', desc: '' }
@@ -122,31 +137,20 @@ function ActivityForm({ title, initial, saveLabel, note, onSave, onCancel }: {
       <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">{title}</p>
 
       <div className="flex gap-2">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setShowEmojiPicker(v => !v)}
-            className="w-12 h-[30px] border border-stone-200 rounded-lg text-center text-sm hover:border-brand-400 transition-colors bg-stone-50"
-          >
-            {emoji}
-          </button>
-          {showEmojiPicker && (
-            <div className="absolute left-0 top-9 z-10 w-64 bg-white border border-stone-200 rounded-xl shadow-xl p-2">
-              <div className="grid grid-cols-10 gap-0.5">
-                {EMOJI_OPTIONS.map(e => (
-                  <button
-                    key={e}
-                    type="button"
-                    onClick={() => { setEmoji(e); setShowEmojiPicker(false) }}
-                    className={`w-6 h-6 flex items-center justify-center rounded text-base hover:bg-brand-50 transition-colors ${emoji === e ? 'bg-brand-100' : ''}`}
-                  >
-                    {e}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Shows the icon when there is one, else the emoji */}
+        <button
+          type="button"
+          onClick={() => setShowEmojiPicker(v => !v)}
+          title="Choose an emoji or icon"
+          aria-expanded={showEmojiPicker}
+          className={`shrink-0 w-12 h-[30px] flex items-center justify-center border rounded-lg text-sm transition-colors bg-stone-50 ${
+            showEmojiPicker ? 'border-brand-400' : 'border-stone-200 hover:border-brand-400'
+          }`}
+        >
+          {iconUrl
+            ? <>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={iconUrl} alt="" className="w-5 h-5 rounded object-cover" /></>
+            : emoji}
+        </button>
         <input
           value={label}
           onChange={e => setLabel(e.target.value)}
@@ -154,6 +158,47 @@ function ActivityForm({ title, initial, saveLabel, note, onSave, onCancel }: {
           placeholder="Activity name *"
         />
       </div>
+
+      {/* Opens inside the form (not floating), so the "Add Activity" panel can't cut it off */}
+      {showEmojiPicker && (
+        <div className="max-h-56 overflow-y-auto bg-white border border-stone-200 rounded-xl p-2 space-y-2">
+          <div>
+            <p className="text-[9px] font-bold text-stone-400 uppercase tracking-widest mb-1">Drawn icons</p>
+            <div className="flex flex-wrap gap-1">
+              {DRAWN_ICONS.map(d => (
+                <button
+                  key={d.url}
+                  type="button"
+                  onClick={() => { setIconUrl(d.url); setShowEmojiPicker(false) }}
+                  title={d.name}
+                  className={`w-9 h-9 flex items-center justify-center rounded-lg hover:bg-brand-50 transition-colors ${iconUrl === d.url ? 'bg-brand-100 ring-1 ring-brand-400' : ''}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={d.url} alt={d.name} className="w-7 h-7 rounded-md object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+          {EMOJI_GROUPS.map(g => (
+            <div key={g.name}>
+              <p className="text-[9px] font-bold text-stone-400 uppercase tracking-widest mb-1">{g.name}</p>
+              <div className="flex flex-wrap gap-0.5">
+                {g.emoji.map(e => (
+                  <button
+                    key={e}
+                    type="button"
+                    // Picking an emoji takes away any icon, so the emoji is what shows
+                    onClick={() => { setEmoji(e); setIconUrl(''); setShowEmojiPicker(false) }}
+                    className={`w-7 h-7 flex items-center justify-center rounded text-lg hover:bg-brand-50 transition-colors ${!iconUrl && emoji === e ? 'bg-brand-100' : ''}`}
+                  >
+                    {e}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <input
         value={desc}
