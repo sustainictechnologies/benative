@@ -9,7 +9,7 @@ import BeNativeLogo from '@/components/BeNativeLogo'
 import PageViewTracker from '@/components/PageViewTracker'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import CookieChoicesButton from '@/components/CookieChoicesButton'
-import { SITE_URL, SITE_NAME } from '@/lib/site'
+import { SITE_URL, SITE_NAME, HOST_FORM_URL } from '@/lib/site'
 import { SHOW_ORIGINAL_ON_ERROR } from '@/lib/supabase/imageUrl'
 import { FADE_OUT_PHOTO_PLACEHOLDERS } from '@/components/PhotoPlaceholder'
 
@@ -92,7 +92,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div>
               <h4 className="text-white text-sm font-semibold mb-3">For Hosts</h4>
               <ul className="space-y-2 text-sm">
-                <li><Link href="/list-your-stay" className="hover:text-white transition-colors">List Your Stay</Link></li>
+                {/* The host form (Google Form), in a new tab */}
+                <li><a href={HOST_FORM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">List Your Stay</a></li>
                 <li><Link href="/list-your-stay" className="hover:text-white transition-colors">Host Guidelines</Link></li>
                 <li><Link href="/recommend" className="hover:text-white transition-colors inline-flex items-center gap-2">Recommend a Homestay <span className="text-[9px] font-bold bg-brand-600 text-white px-1.5 py-0.5 rounded-full uppercase tracking-wide">New</span></Link></li>
               </ul>

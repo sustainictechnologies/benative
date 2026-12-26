@@ -1,6 +1,5 @@
-import { pageMetadata } from '@/lib/site'
-import HostRegistrationForm from './HostRegistrationForm'
-import { Home, HeartHandshake, Phone, Leaf } from 'lucide-react'
+import { pageMetadata, HOST_FORM_URL } from '@/lib/site'
+import { Home, HeartHandshake, Phone, Leaf, ExternalLink } from 'lucide-react'
 
 export const metadata = pageMetadata({
   title: 'List Your Homestay · BeNative',
@@ -53,12 +52,21 @@ export default function ListYourStayPage() {
         </div>
       </section>
 
-      {/* Form */}
+      {/* Applying: the host form (Google Form) is the one way in */}
       <section className="max-w-2xl mx-auto px-4 sm:px-6 pb-20">
-        <div className="bg-white rounded-3xl border border-stone-100 shadow-card p-8 sm:p-10">
+        <div className="bg-white rounded-3xl border border-stone-100 shadow-card p-8 sm:p-10 text-center">
           <h2 className="text-2xl font-bold text-stone-900 mb-1">Register your homestay</h2>
-          <p className="text-stone-500 text-sm mb-8">Fill in the details below and we'll get in touch within 48 hours.</p>
-          <HostRegistrationForm />
+          <p className="text-stone-500 text-sm mb-8">Fill in our host form and we&apos;ll get in touch within 48 hours.</p>
+          <a
+            href={HOST_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-brand-700 hover:bg-brand-800 text-white font-semibold px-8 py-3.5 rounded-xl transition-colors"
+          >
+            Fill in the host form
+            <ExternalLink size={16} aria-hidden />
+          </a>
+          <p className="text-xs text-stone-400 mt-3">Opens in a new tab</p>
         </div>
       </section>
 

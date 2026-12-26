@@ -4,6 +4,10 @@ import type { Metadata } from 'next'
 export const SITE_URL  = 'https://www.benative.in'
 export const SITE_NAME = 'BeNative'
 
+// The one way to apply as a host: the Google Form "Join the BeNative Community" (its answers become
+// builder drafts, scripts/google-form-to-builder.gs). Opened from the footer and the List Your Stay page.
+export const HOST_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScFR3SXNZmrniwseKRlLTG8iQv7BsbkocTXY29V9e2poIUG1g/viewform'
+
 // The picture on a shared link's preview card when the page has no photo of its own: the BeNative card
 // (logo, name and tagline). A full address: share cards are read by other sites, which cannot follow a path.
 const DEFAULT_SHARE_IMAGE = `${SITE_URL}/share.png`
